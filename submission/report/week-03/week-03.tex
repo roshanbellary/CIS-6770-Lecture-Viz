@@ -1,0 +1,54 @@
+\section{Equivalence testing (Week 3)}
+\label{sec:week3}
+
+\noindent\begin{minipage}{\linewidth}
+The Week 3 companion starts from the lecture’s example of two prompts that ask a model to name a U.S. state. The tester has to judge whether the distributions agree from the answers it samples. We open with a toy version of that comparison. Two rivers carry samples, one prompt per river, and each grain takes its color from its answer. With both rivers set to the same prompt, the seam in the joined stream fades (Figure~\ref{fig:week3-rivers}).
+
+\begin{center}
+  \includegraphics[width=0.49\linewidth]{figures/rivers-different.png}%
+  \hfill
+  \includegraphics[width=0.49\linewidth]{figures/rivers-same.png}
+  \captionof{figure}{The opening animation with two different prompts (left) and the same prompt in both streams (right).}
+  \label{fig:week3-rivers}
+\end{center}
+\end{minipage}
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+To measure that difference, the proof combines three collision rates. We use a loom to show how to get those rates from batches of answers. One batch supplies the rows and the other supplies the columns. A crossing lights up when the two answers match. Clicking \emph{combed} in Figure~\ref{fig:week3-loom} groups like answers and preserves all 168 matches. Six draws of answer 6 from one batch now meet sixteen from the other in a single rectangle. The lab gets that same total by multiplying the two counts for each answer and adding up the block sizes. On the site, two smaller looms repeat the calculation within each prompt using independent batches. A reader can trace all three rates back to the same count.
+
+\begin{center}
+  \includegraphics[width=0.47\linewidth]{figures/loom-arrival.png}%
+  \hfill
+  \includegraphics[width=0.47\linewidth]{figures/loom-combed.png}
+  \captionof{figure}{The main loom in arrival order (left) and grouped by answer (right). The block for answer 6 contains $6 \times 16 = 96$ matches.}
+  \label{fig:week3-loom}
+\end{center}
+\end{minipage}
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+The same rectangles let us show what happens when the counts themselves change. Our variance figure keeps the grid and redraws the batches from the simulated state distributions. One more California in the first batch would add a whole column of 36 matches. All those pairs share the new draw. The strip gives a concrete picture of the term in the proof that scales one count’s fluctuation by the other count’s mean. The redraw plot puts the errors on the same scale. At 200 expected draws per batch, setting six heavy states aside brings the standard deviation of the normalized collision count down from 0.0085 to 0.0016 (Figure~\ref{fig:week3-variance}).
+
+\begin{center}
+  \includegraphics[width=0.94\linewidth]{figures/variance-full.png}
+  \captionof{figure}{The square grid groups collisions by state. The California inset shows how one block changes, and the redraw plot measures each estimate’s error against its own target.}
+  \label{fig:week3-variance}
+\end{center}
+\end{minipage}
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+Setting frequent answers aside makes the collision estimate less noisy. The tester still has to find those answers from samples. On the map, each state has two columns, one for each prompt, and the waterline marks the cutoff. The sorted plot keeps the taller column for each state. A flag means the state appeared in at least one scouting batch. In Figure~\ref{fig:week3-scouting}, the scouts flag all six states that reach 4\%, plus 35 below the line. Keeping the line and the flags on the same plot shows which mistake matters for the proof. A flag below the line adds work to the learning step. A missing flag above it can break the probability cap the collision test depends on. The nine teal bars go to the collision count.
+
+\begin{center}
+  \raisebox{-0.5\height}{\includegraphics[width=0.50\linewidth]{figures/scouting-map.png}}%
+  \hfill
+  \raisebox{-0.5\height}{\includegraphics[width=0.48\linewidth]{figures/flags.png}}
+  \captionof{figure}{The same scouting run on the water-level map (left) and in the sorted profile (right). A flag puts a state in the learning set at any height.}
+  \label{fig:week3-scouting}
+\end{center}
+\end{minipage}
+
+\par\smallskip
+{\small Course Notes, ch.~3, and the corresponding lab. Screenshots from the \href{https://github.com/eshansinghal14/CIS-6770-Lecture-Viz/tree/main/week-03}{distribution-testing companion}.}

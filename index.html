@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust, but Verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/css/editorial.css">
+<style>
+  .site-index {
+    max-width: var(--latex-measure);
+    margin: 0 auto;
+    padding: 0 var(--editorial-gutter) 88px;
+  }
+  .site-index .editorial-crumb { font-size: 1.55em; }
+  .course {
+    color: var(--editorial-muted);
+    font-size: 0.9em;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--editorial-rule);
+  }
+  .part { margin-top: 56px; }
+  .part h2 {
+    font-size: 1.42em;
+    line-height: 1.25;
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  .part-number {
+    margin-inline-end: 0.55em;
+  }
+  .part ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--editorial-rule);
+  }
+  .part li { border-bottom: 1px solid var(--editorial-rule); }
+  .week-row {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr) 92px;
+    align-items: baseline;
+    column-gap: 18px;
+    color: inherit;
+    text-decoration: none;
+    padding: 15px 0;
+  }
+  .wk, .status { color: var(--editorial-muted); font-size: 0.8em; }
+  .wk { font-variant-numeric: tabular-nums; }
+  .t { font-weight: 700; line-height: 1.35; }
+  .sub {
+    display: block;
+    color: var(--editorial-muted);
+    font-size: 0.9em;
+    line-height: 1.4;
+    margin-top: 4px;
+  }
+  .status { text-align: right; }
+  .open-arrow { color: var(--latex-ink); font-size: 1em; line-height: 1; }
+  .off .t { color: var(--editorial-secondary); font-weight: 400; }
+  .contribute {
+    display: inline-block;
+    font: 500 13px/1 var(--editorial-font);
+    color: var(--editorial-ink);
+    text-decoration: none;
+    border: 1px solid #cfcfcf;
+    border-radius: 4px;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+  .contribute:hover { border-color: var(--editorial-ink); }
+  .contribute:focus-visible { outline: 2px solid #1f4fd1; outline-offset: 2px; }
+  a.week-row:hover .t {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  a.week-row:focus-visible { outline: 2px solid #1f4fd1; outline-offset: 3px; }
+  @media (max-width: 560px) {
+    .part { margin-top: 44px; }
+    .part h2 { font-size: 1.3em; }
+    .week-row { grid-template-columns: 49px minmax(0, 1fr) 16px; gap: 4px 10px; }
+    .status:not(.open-arrow) { grid-column: 2; text-align: left; }
+  }
+</style>
+</head>
+<body class="editorial-page">
+<div class="site-index">
+  <header class="editorial-masthead">
+    <p class="editorial-crumb">Lecture companions</p>
+    <h1>Trust, but Verify</h1>
+    <p class="editorial-standfirst">Property testing for LLMs: what you can prove about a model from far fewer queries than the model itself. One interactive page per week.</p>
+    <p class="course">CIS 6770, Fall 2026</p>
+  </header>
+
+  <main id="weeks"></main>
+</div>
+
+<script>
+// To add a companion, replace its null href with the page's path.
+const REPO = "https://github.com/eshansinghal14/CIS-6770-Lecture-Viz";
+const PARTS = [
+  ["Part I", "The model as a distribution", [
+    [1, "Estimation via random sampling", "Chebyshev, median-of-means. Lab: what is the entropy of your LLM?", null],
+    [2, "Uniformity and identity testing", "Collision tester, flattening. Lab: does the LLM's population match the US census?", null],
+    [3, "Closeness testing", "ℓ₂-estimation and the equivalence tester. Lab: do paraphrased prompts change the output distribution?", "week-03/index.html"],
+    [4, "High-dimensional distributions and the access-model zoo", "Lower bounds, prefix-conditioning and logit access. Lab: how detectable are quantized models?", null],
+  ]],
+  ["Part II", "The model as a relation", [
+    [5, "The LLM as a tournament: transitivity", "Testing acyclicity, a removal lemma via quicksort. Lab: does the LLM judge have a true ranking?", "week-05/index.html"],
+    [6, "The LLM as a dense graph: clustering", "Induced-P₃-freeness and the canonical tester. Lab: does the LLM deduplicator induce an equivalence relation?", "week-06/index.html"],
+    [7, "The LLM as a dense graph II: bipartiteness", "Testing bipartiteness and k-colorability. Lab: how many differing opinions do LLMs have?", null],
+  ]],
+  ["Part III", "The model as a function", [
+    [8, "Monotonicity", "The edge tester and the sorting proof. Lab: if you are more qualified, is the LLM more likely to hire you?", "week-08/index.html"],
+    [9, "Juntas", "Testing and learning k-juntas. Lab: is the classifier only looking at a few features?", null],
+    [10, "Decision trees", "Testing and learning decision trees. Lab: is the classifier a shallow decision tree?", null],
+  ]],
+  ["Part IV", "Open topics", [
+    [11, "Submodularity", "", null],
+    [12, "Metrics", "", null],
+    [13, "LLM as a large matrix", "", null],
+  ]],
+];
+
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("weeks").innerHTML = PARTS.map(([part, name, weeks]) => `
+  <section class="part"><h2><span class="part-number">${esc(part)}</span> ${esc(name)}</h2><ol role="list">${weeks.map(([n, title, sub, href]) => {
+    const inner = `<span class="wk">Week ${n}</span>
+      <span><span class="t">${esc(title)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</span>`;
+    return href ? `<li><a class="week-row" href="${href}">${inner}<span class="status open-arrow" aria-hidden="true">→</span></a></li>`
+                : `<li class="off"><div class="week-row">${inner}<span class="status"><a class="contribute" href="${REPO}" aria-label="Contribute a companion for Week ${n} on GitHub">Contribute</a></span></div></li>`;
+  }).join("")}</ol></section>`).join("");
+</script>
+</body>
+</html>

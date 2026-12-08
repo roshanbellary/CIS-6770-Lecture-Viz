@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Snowline — hero demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=EB+Garamond:ital@0;1&display=swap">
+<link rel="stylesheet" href="../assets/css/editorial.css">
+<style>
+  main { max-width: var(--editorial-wide); margin: 0 auto; padding: 0 var(--editorial-gutter) 64px; box-sizing: content-box; }
+  .editorial-masthead { max-width: var(--editorial-col); margin-inline: auto; }
+  h2 { font-weight: 600; font-size: 16px; line-height: 1.4; margin: 36px 0 10px; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 260px; min-width: 0; }
+  code { font-size: .84em; overflow-wrap: anywhere; }
+  /* still mode: a single bare piece filling the viewport */
+  body.still main { max-width: none; padding: 0; }
+  body.still #solo { width: 100vw; }
+</style>
+</head>
+<body class="editorial-page">
+<main id="demo">
+  <header class="editorial-masthead">
+    <h1>The Snowline</h1>
+    <p>Hero artwork for the monotonicity lecture. <code>mountHero(el, {panel, labels, motion})</code>. Areas: <span id="areas"></span></p>
+  </header>
+  <h2>both</h2><div id="both"></div>
+  <h2>both, labels</h2><div id="bothL"></div>
+  <div class="row">
+    <div><h2>winter</h2><div id="w"></div></div>
+    <div><h2>spring</h2><div id="s"></div></div>
+    <div><h2>spring, labels</h2><div id="sl"></div></div>
+  </div>
+  <h2>motion: false</h2><div id="static" style="max-width:640px"></div>
+</main>
+<script src="hero.js"></script>
+<script>
+  var q = new URLSearchParams(location.search);
+  if (q.has('panel')) {
+    // ?panel=both|winter|spring&labels=1&still=1 renders one piece edge to edge (for screenshots)
+    document.body.classList.add('still');
+    document.getElementById('demo').innerHTML = '<div id="solo"></div>';
+    var h = mountHero(document.getElementById('solo'), { panel: q.get('panel'), labels: q.get('labels') === '1' });
+    document.title = 'areas ' + JSON.stringify(h.areas);
+  } else {
+    var a = mountHero(document.getElementById('both'), { panel: 'both' });
+    mountHero(document.getElementById('bothL'), { panel: 'both', labels: true });
+    mountHero(document.getElementById('w'), { panel: 'winter' });
+    mountHero(document.getElementById('s'), { panel: 'spring' });
+    mountHero(document.getElementById('sl'), { panel: 'spring', labels: true });
+    mountHero(document.getElementById('static'), { panel: 'both', motion: false });
+    document.getElementById('areas').textContent =
+      'winter ' + a.areas.winter.toFixed(0) + ', spring ' + a.areas.spring.toFixed(0) +
+      ' (ratio ' + a.areas.ratio.toFixed(4) + ') panel units²';
+  }
+</script>
+</body>
+</html>

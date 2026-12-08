@@ -1,0 +1,57 @@
+% Combined lecture-visualization report. Build from this folder:
+%   pdflatex main.tex && pdflatex main.tex
+% then copy main.pdf to ../lecture-visualizations.pdf.
+% Each week's section is read from its own folder, so edits there show up on the next build.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[top=0.65in,bottom=0.63in,left=1in,right=1in,footskip=18pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}  % newtxmath already provides the amssymb symbols
+\usepackage{graphicx,float,microtype}
+\usepackage{caption}
+\usepackage[hidelinks,pdftitle={Lecture Visualizations},
+  pdfauthor={Roshan Bellary, Eshan Singhal, Tanay Tandon, and Praneel Varshney}]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\counterwithin{figure}{section}
+
+% Week 6 breaks its page where its own preview does.
+\newcommand{\weekSixPageBreak}{\newpage}
+
+% Stack figure-only pages from the top.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\huge\bfseries Lecture Visualizations\par}
+  \vspace{1.5em}
+  Roshan Bellary, Eshan Singhal, Tanay Tandon, and Praneel Varshney\par
+  \vspace*{\fill}
+\end{titlepage}
+\setcounter{page}{1}
+
+\graphicspath{{week-03/}}
+\input{week-03/week-03}
+
+\clearpage
+\graphicspath{{../../week-05/report/}}
+\input{../../week-05/report/week-05}
+
+\clearpage
+\graphicspath{{../../week-06/report/}}
+\input{../../week-06/report/week-06}
+
+\clearpage
+\graphicspath{{../../week-08/writeup/}}
+\input{../../week-08/writeup/week8}
+
+\end{document}

@@ -1,0 +1,21 @@
+% Standalone preview. Copy week-05.tex and its figures/ directory to the main
+% paper, then use \input{week-05}. The section uses graphicx, caption and hyperref.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.84in]{geometry}
+\usepackage{graphicx,microtype}
+\usepackage[font=small]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.06}
+% Stack figure-only pages from the top instead of spreading them out.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\begin{document}
+{\small CIS 6770 \quad Lecture Visualization Project\par}
+\input{week-05}
+\end{document}

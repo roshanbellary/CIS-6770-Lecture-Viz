@@ -1,0 +1,92 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+@font-face {
+  font-family: "Lecture Roman";
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/fonts/KaTeX_Main-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lecture Roman";
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/fonts/KaTeX_Main-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lecture Roman";
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/fonts/KaTeX_Main-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lecture Roman";
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/fonts/KaTeX_Main-BoldItalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --latex-font: "Lecture Roman", "Latin Modern Roman", "CMU Serif", "Computer Modern", Georgia, "Times New Roman", serif;
+  --latex-ink: #111;
+  --latex-size: 19px;
+  --latex-measure: 43.5rem;
+  --editorial-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --editorial-ink: #141414;
+  --editorial-secondary: #3d3f43;
+  --editorial-muted: #5f6368;
+  --editorial-rule: #e6e6e6;
+  --editorial-surface: #fff;
+  --editorial-col: 680px;
+  --editorial-wide: 1040px;
+  --editorial-gutter: 24px;
+}
+
+.editorial-page {
+  background: var(--editorial-surface);
+  color: var(--latex-ink);
+  font: 400 var(--latex-size)/1.5 var(--latex-font);
+  margin: 0;
+  -webkit-text-size-adjust: 100%;
+}
+
+.editorial-masthead {
+  padding-top: 5.5rem;
+}
+
+.editorial-masthead h1 {
+  font: 700 2.45em/1.18 var(--latex-font);
+  margin: 0 0 1.5rem;
+}
+
+.editorial-crumb {
+  color: var(--latex-ink);
+  font: 700 1.15em/1.3 var(--latex-font);
+  margin: 0 0 1.6rem;
+}
+
+.editorial-standfirst {
+  font: inherit;
+  margin: 0 0 1.6rem;
+}
+
+.editorial-caption {
+  color: var(--editorial-muted);
+  font: 400 1rem/1.45 var(--latex-font);
+  margin: 16px auto 0;
+  max-width: var(--latex-measure);
+}
+
+@media (max-width: 720px) {
+  :root { --editorial-gutter: 18px; }
+}
+
+@media (max-width: 600px) {
+  .editorial-page { font-size: 17px; }
+  .editorial-masthead { padding-top: 3rem; }
+  .editorial-masthead h1 { font-size: 2em; }
+}

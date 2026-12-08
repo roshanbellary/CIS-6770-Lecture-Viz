@@ -1,0 +1,243 @@
+% ===================================================================== %
+%  PART I -- THEORY
+% ===================================================================== %
+\section{The property}
+
+\begin{frame}{A Boolean function on the cube of applicants}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      Fix $n$ yes/no qualifications. An applicant is a point
+      \[ x\in\{0,1\}^n, \qquad x_i=1 \iff \text{qualification } i \text{ present.} \]
+      The model reads a prompt describing $x$ and we look at one next token:
+      \[ g(x)=\Pr[\text{``Yes''}],\qquad f(x)=\mathbb 1[g(x)>\tfrac12]. \]
+      \textbf{One forward pass $=$ one query $=$ $f$ at one of $2^n$ points.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.15]
+        \cubethree{1}{1}{1}{1}{0}{1}{1}{1}
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize $n=3$: a Hasse diagram; going \emph{up} an edge adds one qualification.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Monotone = ``more qualified is never worse''}
+  \small
+  Partial order: $x\preceq y \iff x_i\le y_i$ for all $i$ ($y$ has every qualification $x$ has).
+  \begin{definition}
+    $f:\{0,1\}^n\to\{0,1\}$ is \alert{monotone} if $x\preceq y \Rightarrow f(x)\le f(y)$.
+  \end{definition}
+  \begin{itemize}
+    \item Equivalent \emph{local} condition: no edge goes $1\to 0$ upward.
+          \hfill {\scriptsize (chains of edges connect any $x\preceq y$)}
+    \item A \alert{violation}: a pair $x\prec y$ with $f(x)=1,\ f(y)=0$ --- the less-qualified applicant is hired, the more-qualified one is not.
+    \item Distance: \(\displaystyle \varepsilon(f)=\min_{h\text{ monotone}}\Pr_x[f(x)\neq h(x)].\)
+  \end{itemize}
+  \begin{block}{Testing task (notes, Def.\ 8.3.1)}
+    Query access to $f$. \textbf{Completeness:} accept w.p.\ $\ge 0.9$ if monotone.
+    \textbf{Soundness:} reject w.p.\ $\ge 0.9$ if $\varepsilon(f)\ge\varepsilon$.
+    Want \#queries \emph{polynomial in $n$}, not $2^n$.
+  \end{block}
+  {\scriptsize Any constant works: the lab reports 2/3; for 0.9 multiply query counts by $\ln 10/\ln 3\approx 2.1$.
+  Directions are \emph{ours}; if the LLM is consistent but backwards on attribute $i$, that shows up as violations in direction $i$ (cf.\ unateness).}
+\end{frame}
+
+\begin{frame}{Verify, learn, or test? (notes \S8.2)}
+  \small
+  \begin{itemize}
+    \item \textbf{Exact verification.} All comparable pairs: $\sum_x (2^{n-|x|}-1)=3^n-2^n=2^{(\log_2 3)n}$ pairs.
+          All edges (Claim 8.1.2): $n2^{n-1}$. Both exponential.
+    \item \textbf{Learning} a monotone $f$ to distance $\varepsilon$: $2^{\tilde O(\sqrt n/\varepsilon)}$ queries (random points suffice),
+          and $2^{\Omega(\sqrt n)}$ are necessary.
+    \item \textbf{Testing}: polynomial in $n$ --- the rest of the lecture.
+  \end{itemize}
+  \[ \underbrace{\mathrm{poly}(n)}_{\text{testing}}\;\ll\;\underbrace{2^{\tilde\Theta(\sqrt n)}}_{\text{learning}}\;\ll\;\underbrace{2^n}_{\text{exact verification}} \]
+  \alert{Distance} throughout: $\mathrm{dist}(f,g)=\Pr_{x\sim\{0,1\}^n}[f(x)\ne g(x)]$, \;$\varepsilon(f)=\min_{g\in\mathrm{Mon}}\mathrm{dist}(f,g)$.
+\end{frame}
+
+\begin{frame}{Monotone vs.\ far: what the picture looks like}
+  \centering
+  \begin{tikzpicture}[scale=1.05]
+    \begin{scope}
+      \cubethree{0}{0}{0}{0}{1}{1}{1}{1}
+      \node at (0,-0.85) {\small monotone (majority)};
+    \end{scope}
+    \begin{scope}[xshift=4.2cm]
+      \cubethree{0}{1}{1}{0}{1}{1}{0}{1}
+      \node at (0,-0.85) {\small one violated edge};
+    \end{scope}
+    \begin{scope}[xshift=8.4cm]
+      \cubethree{1}{0}{1}{1}{0}{0}{1}{0}
+      \node at (0,-0.85) {\small anti-dictator $1-x_1$};
+    \end{scope}
+  \end{tikzpicture}\\[6pt]
+  \small
+  Filled $=f(x)=1$, red $=$ violated edge.\quad
+  $\varepsilon(1-x_1)=\tfrac12$, yet only $\tfrac1n$ of all edges are violated.
+  \\[4pt]
+  \alert{So a random edge catches a violation w.p.\ $\ge$ ? \;--- the whole lecture is this number.}
+\end{frame}
+
+\section{The edge tester (notes \S8.4)}
+
+\begin{frame}{The edge tester}
+  \begin{algorithmbox}{\textsc{EdgeTest}$(f,\varepsilon)$}
+    Repeat $t$ times:
+    \begin{enumerate}
+      \item sample $x\sim\{0,1\}^n$ and $i\sim[n]$ uniformly; query $f(x^{(i\to0)})$ and $f(x^{(i\to1)})$;
+      \item if $f(x^{(i\to0)})=1$ and $f(x^{(i\to1)})=0$: \alert{reject} (and output the witness).
+    \end{enumerate}
+    If no violated edge was found: accept.
+  \end{algorithmbox}
+  \small
+  $(x^{(i\to0)},x^{(i\to1)})$ is a uniformly random edge (of $n2^{n-1}$); $2t$ queries.
+  \begin{itemize}
+    \item \textbf{Completeness} holds w.p.\ 1: a monotone $f$ has no violated edge (Claim 8.1.2). One-sided error.
+    \item \textbf{Soundness} needs: \emph{$\varepsilon$-far $\Rightarrow$ many violated edges.} Three steps:
+  \end{itemize}
+  \begin{center}\small
+    many disjoint violating \emph{pairs} \;$\xrightarrow{\text{8.4.1}}$\;
+    disjoint upward \emph{routings} \;$\xrightarrow{\text{8.4.2}}$\;
+    many violated \emph{edges} \;$\xrightarrow{\text{Thm 14}}$\; $t=O(n^3/\varepsilon)$
+  \end{center}
+\end{frame}
+
+\begin{frame}{Step 1: many vertex-disjoint violating pairs}
+  \small
+  \begin{lemma}[8.4.1]
+    If $f$ is $\varepsilon$-far from monotone, there is a set $M$ of \emph{vertex-disjoint} violating pairs $(x,y)$,
+    $x\preceq y$, $f(x)=1$, $f(y)=0$, with $|M|\ge\varepsilon 2^{n-1}$.
+  \end{lemma}
+  \textbf{Proof.} Let $M$ be a \emph{largest} such set. Repair $f$ only on matched points:
+  \[
+    g(z)=\begin{cases} f(z) & z \text{ unmatched},\\
+      \max\{f(z'): z'\preceq z,\ z' \text{ unmatched}\} & z \text{ matched.}\end{cases}
+  \]
+  \begin{itemize}
+    \item Two unmatched $x\preceq y$ cannot violate: we could add $(x,y)$ to $M$.
+    \item A matched point takes the max over unmatched points below it, which only grows going up;
+          an unmatched $y$ above an unmatched $z'$ with $f(z')=1$ has $f(y)=1$, by maximality again.
+    \item So $g$ is monotone and differs from $f$ only on the $2|M|$ matched points:
+          $\varepsilon\le\mathrm{dist}(f,g)\le 2|M|/2^n$. \qed
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Why pairs are not enough}
+  \small
+  Lemma 8.4.1 suggests sampling comparable pairs and hoping to hit $M$. But
+  \[ \#\{x\preceq y\}=\sum_x\big(2^{n-|x|}-1\big)=3^n-2^n,\qquad
+     \Pr_{x\preceq y}[(x,y)\in M]\;\le\;\frac{2^{n-1}}{3^n-2^n}\approx(2/3)^n. \]
+  Exponentially small. There are only $n2^{n-1}$ \emph{edges}, so if we can turn $\varepsilon2^n$ pairs into
+  $\approx\varepsilon2^n/\mathrm{poly}(n)$ violated edges, the $2^n$'s cancel.
+  \\[6pt]
+  \textbf{Each pair gives a violated edge}: walk up from $x$ (value 1) to $y$ (value 0); some step goes $1\to0$.
+  \\[4pt]
+  \alert{But two pairs could give the same edge.} Imagine a bottleneck: every upward path squeezes through one edge.
+  We must show the hypercube has no such bottleneck.
+  \\[6pt]
+  \begin{block}{Idea}
+    If $r$ violating pairs have \emph{vertex-disjoint} upward paths, $f$ has $\ge r$ \emph{distinct} violated edges.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Step 2: disjoint routings between two levels}
+  \small
+  Level $L_i=\{x:\sum_k x_k=i\}$.
+  \begin{theorem}[13, Lehman--Ron]
+    Let $i<j$, $S\subseteq L_i$, $T\subseteq L_j$, and $\varphi:S\to T$ a bijection with $s\preceq\varphi(s)$.
+    Then there is a bijection $\varphi':S\to T$ with \emph{vertex-disjoint} upward paths from each $s$ to $\varphi'(s)$.
+  \end{theorem}
+  {\scriptsize (Not proved; induction on $j-i$, using that the hypercube has no bottlenecks.)}
+  \begin{lemma}[8.4.2]
+    If $f$ is $\varepsilon$-far from monotone, $f$ has at least $\varepsilon2^n/(n(n+1))$ violated edges.
+  \end{lemma}
+  \textbf{Proof.} Put each pair of $M$ in bucket $M_{i,j}$ by the levels of its endpoints ($i<j$ since $f(x)\ne f(y)$).
+  There are $\binom{n+1}{2}$ buckets, so some $M_{i,j}$ has $\ge |M|/\binom{n+1}{2}\ge\varepsilon2^n/(n(n+1))$ pairs.
+  Its lower points $S$ and upper points $T$ satisfy Lehman--Ron. Every $T$-point has $f=0$ and every $S$-point $f=1$,
+  so each rerouted pair is still violating, and its disjoint path holds its own violated edge. \qed
+\end{frame}
+
+\begin{frame}{Step 3: putting everything together}
+  \small
+  \begin{theorem}[14]
+    The edge tester with $t=O(n^3/\varepsilon)$ iterations is a one-sided tester for monotonicity.
+  \end{theorem}
+  \textbf{Proof.} Completeness: Claim 8.1.2. Soundness: by Lemma 8.4.2 each iteration hits a violated edge w.p.\
+  \[ \gamma\;\ge\;\frac{\varepsilon2^n/(n(n+1))}{n2^{n-1}}=\frac{2\varepsilon}{n^2(n+1)}, \qquad
+     \Pr[\text{accept}]\le(1-\gamma)^t\le e^{-\gamma t}\le 0.1 \]
+  once $t\ge \ln 10\cdot n^2(n+1)/(2\varepsilon)=O(n^3/\varepsilon)$. \qed
+  \\[6pt]
+  \textbf{Contrapositive (the useful reading).} If the tester accepts w.p.\ $\ge0.1$, some monotone rule agrees with the
+  LLM on all but an $\varepsilon$ fraction of applicants. If it rejects, it holds a \emph{certificate}: two prompts, one qualification apart.
+\end{frame}
+
+\section{Subsequent improvements (notes \S8.4.4)}
+
+\begin{frame}{From $n^3$ to $n$}
+  \small
+  \begin{center}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    analysis & violated edges & iterations \\ \midrule
+    matchings + routings (Thm 14) & $\varepsilon 2^n/(n(n+1))$ & $O(n^3/\varepsilon)$ \\
+    better bucketing & $\Omega(\varepsilon 2^n/n)$ & $O(n^2/\varepsilon)$ \\
+    optimal analysis (GGLRS '00) & $\Omega(\varepsilon 2^n)$ & $O(n/\varepsilon)$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Better bucketing.} All but $o(\varepsilon2^n)$ points lie within $O(\sqrt{n\log(1/\varepsilon)})$ levels of $n/2$,
+          so only $O(n)$ level pairs matter, not $\binom{n+1}{2}$.
+    \item \textbf{Optimal.} $\Omega(\varepsilon2^n)$ violated edges, hence $O(n/\varepsilon)$; tight for the anti-dictator $1-x_1$
+          ($\varepsilon=\tfrac12$, only direction 1 violated, $\Pr[\text{violated edge}]=\tfrac1n$).
+  \end{itemize}
+  \alert{The optimal proof ``sorts'' $f$ one direction at a time (notes, bibliographic remarks). We sketch it because the lab runs it on the model.}
+\end{frame}
+
+\begin{frame}{Sketch: sort one direction at a time}
+  \small
+  $\delta_i(f)$ = fraction of direction-$i$ edges that are violated, so $\Pr_{\text{edge}}[\text{violated}]=\frac1n\sum_i\delta_i$.
+  \\[3pt]
+  \textbf{Sorting operator $S_i$:} swap the two values on every violated $i$-edge. It cleans direction $i$ and changes $\delta_i 2^n$ points.
+  \begin{lemma}[key]
+    For $j\ne i$: $\delta_j(S_if)\le\delta_j(f)$. \;{\scriptsize (Check one $2\times2$ square: rows $=i$-edges, columns $=j$-edges.)}
+  \end{lemma}
+  Apply $S_1,\dots,S_n$: each step cleans its direction and never dirties another, so the result is monotone and
+  \[ \varepsilon(f)\;\le\;\sum_i\delta_i(f)\quad\Longleftrightarrow\quad\Pr_{\text{edge}}[\text{violated}]\ge\varepsilon/n. \]
+\end{frame}
+
+\begin{frame}{The key lemma, all 16 squares}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figs/squares.pdf}\\[2pt]
+  \small
+  Each pair: a square before $\to$ after sorting both rows (direction $i$ horizontal).
+  Red $=$ violated vertical ($j$) edge. \alert{The red count never goes up.}
+\end{frame}
+
+\begin{frame}{Is $n/\varepsilon$ the truth?}
+  \small
+  \textbf{For the edge tester, yes} (anti-dictator).
+  \\[4pt]
+  \textbf{For testing, no.} The \emph{pair tester} samples $x$, then $t\sim\{1,2,4,\dots,\sqrt n\}$, flips $t$ zeros of $x$ to get $y$, and checks $(x,y)$.
+  Its analysis needs \emph{directed isoperimetric} inequalities; it reaches $\tilde O(\sqrt n/\varepsilon^2)$ (notes, Thm.\ 15), and $\sqrt n$ is the right answer for constant $\varepsilon$:
+  \begin{center}\scriptsize
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & bound & idea \\ \midrule
+    GGLRS '00 & $O(n/\varepsilon)$ & edge tester, $\varepsilon\le\sum\delta_i$ (Margulis-type) \\
+    Chakrabarty--Seshadhri '13 & $\tilde O(n^{7/8}\varepsilon^{-3/2})$ & first $o(n)$: pair tester \\
+    Chen--Servedio--Tan '14 & $\tilde O(n^{5/6}\varepsilon^{-4})$ & \\
+    Khot--Minzer--Safra '15 & $\tilde O(\sqrt n/\varepsilon^2)$ & directed Talagrand inequality \\ \midrule
+    lower bounds & $\Omega(n^{1/2-c})$ nonadaptive & Chen--De--Servedio--Tan '15 \\
+                 & $\tilde\Omega(n^{1/4})$ adaptive & Belovs--Blais '16 \\
+                 & $\tilde\Omega(n^{1/3})$ adaptive & Chen--Waingarten--Xie '17 (two-level Talagrand fns) \\
+                 & $\Omega(n^{1/2-c})$ adaptive & Chen--Chen--Cui--Pires--Stockwell '25 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  {\scriptsize KMS: $\ \mathbb E_x\big[\sqrt{I_f^-(x)}\,\big]\gtrsim\varepsilon$ where $I_f^-(x)$ = \#violated edges at $x$ (vs.\ Margulis: $\mathbb E[I_f^-]\gtrsim\varepsilon$).}
+\end{frame}

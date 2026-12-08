@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More qualified, never worse? Monotonicity testing on gemma3:4b</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/css/editorial.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body class="editorial-page">
+
+<!-- ============ Opening ============ -->
+<header class="top slide" id="openSec">
+  <div class="col editorial-masthead">
+    <p class="editorial-crumb">CIS 6770 <span aria-hidden="true">/</span> Week 8 <span aria-hidden="true">/</span> Testing monotonicity</p>
+    <h1>More qualified, never worse?</h1>
+    <p class="editorial-standfirst">Picture every possible applicant arranged on a mountain. At the foot stands someone with none of our eleven qualifications; at the summit, someone with all of them; every step uphill adds exactly one. A hiring rule is <em>monotone</em> if the snow only gets thicker as you climb: once the answer is Yes, adding a qualification never turns it back to No. This lecture asks how few questions it takes to tell a monotone rule from one that is far from monotone.</p>
+  </div>
+  <div class="hero" id="heroTop" aria-hidden="true"></div>
+  <div class="col">
+    <p>In the lab we put that question to a real model. We asked <b>gemma3:4b</b> to decide on all <span class="num" data-k="M">2048</span> applicants that the eleven qualifications describe, one prompt each. It said Yes to <span class="num" data-k="hired">1193</span> of them. Part I follows Chapter 8 of the course notes section by section, with the definitions, theorems and proofs written out and animated on a cube small enough to draw. Part II is the lab: the model’s whole truth table, read as threads, as a single sentence, as a hiker, and as the proof itself.</p>
+    <p class="cap editorial-caption keys">Presenting? <kbd>→</kbd>/<kbd>←</kbd> or <kbd>PgDn</kbd>/<kbd>PgUp</kbd> move between sections; <kbd>Space</kbd> runs the section’s main action.</p>
+  </div>
+</header>
+
+<div class="part col"><p class="partlbl">Part I</p><p class="parttitle">The theory, following the course notes (Chapter 8)</p></div>
+
+<!-- ============ 8.0 The LLM as a function ============ -->
+<section class="slide" id="setupSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">Chapter 8</span> <span>The LLM as a function</span></p>
+    <h2>A classifier is a Boolean function</h2>
+    <p>Fix a list of \(n\) attributes of an applicant, each with an unfavorable and a favorable version: a bachelor’s degree or a PhD, two years of experience or ten, no referral or an internal referral, and so on. The notes use loan applications; our lab uses hiring, and nothing below depends on which. An input \(x\in\{0,1\}^n\) records which version each attribute takes, with \(x_i=1\) the favorable one, and is rendered into an English description of the applicant. We ask the LLM whether to hire, and read off</p>
+    \[ f(x)=\begin{cases}1 & \text{the model answers “Yes”},\\ 0 & \text{the model answers “No”.}\end{cases} \]
+    <p>There are \(2^n\) inputs, so \(f\) is never written down. We only <em>query</em> it, one prompt at a time. The structural property we hope for:</p>
+    <blockquote>If the LLM hires an applicant, and a second applicant is at least as strong in every listed attribute, then the LLM should also hire the second applicant. Does strengthening a profile ever change the decision from Yes to No?</blockquote>
+    <p class="cap editorial-caption">We chose the direction of every attribute. If the LLM consistently treats attribute \(i\) as unfavorable, that shows up as violations of monotonicity in coordinate \(i\). Asking only that each attribute be consistently favorable <em>or</em> consistently unfavorable is a weaker property called <b>unateness</b> (notes, footnote 1).</p>
+  </div>
+</section>
+
+<!-- ============ 8.1 Monotone Boolean functions ============ -->
+<section class="slide" id="hasseSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.1</span> <span>Monotone Boolean functions</span></p>
+    <h2>Up is more qualified</h2>
+    <div class="thm"><span class="lbl">Definition 8.1.1 (Monotone Boolean functions)</span>
+      <p>For \(x,y\in\{0,1\}^n\), write \(x\preceq y\) if \(x_i\le y_i\) for every \(i\in[n]\). A function \(f:\{0,1\}^n\to\{0,1\}\) is <b>monotone</b> if, for every \(x,y\),
+      \[ x\preceq y \;\Longrightarrow\; f(x)\le f(y). \]
+      \(\mathrm{Mon}\) denotes the set of all monotone functions.</p>
+    </div>
+    <p>A <b>violating pair</b> is \((x,y)\) with \(x\preceq y\), \(f(x)=1\) and \(f(y)=0\): a less qualified applicant is hired and a more qualified one is not. It is a proof that \(f\) is not monotone.</p>
+    <p>Picture the hypercube as a Hasse diagram: all-zeros at the bottom, all-ones at the top, and an edge wherever one input has exactly one more 1. With three attributes there are eight applicants. Indigo means hired. A monotone \(f\) is <em>upward closed</em>: once you are indigo, everything above you is indigo. A <span class="v">vermilion</span> edge is a violation.</p>
+  </div>
+  <div class="wide fig-row">
+    <div class="fig-svg" id="hasseFig"></div>
+    <div class="fig-side">
+      <div class="seg" id="hasseSeg" role="group" aria-label="Labeling">
+        <button data-s="0" class="on">monotone</button><button data-s="1">one violation</button><button data-s="2">anti-dictator</button>
+      </div>
+      <div class="sidestat" id="hasseStat"></div>
+      <button class="b replay" id="hasseReplay">↺ replay</button>
+    </div>
+  </div>
+  <div class="col">
+    <p class="cap editorial-caption">ε(f) is the fraction of applicants whose label must change to make f monotone, computed here by brute force over all 20 monotone functions on the 3-cube. The anti-dictator \(1-x_1\) is as far from monotone as a function can be (\(\varepsilon=\tfrac12\)), yet only \(1/n\) of its edges are violated.</p>
+    <p>Formally, for \(x\in\{0,1\}^n\), a direction \(i\in[n]\) and \(b\in\{0,1\}\), let \(x^{(i\to b)}\) be \(x\) with its \(i\)-th coordinate set to \(b\). An <b>edge in direction \(i\)</b> is the pair \((x^{(i\to0)},x^{(i\to1)})\), and it is <b>violated</b> if \(f(x^{(i\to0)})=1\) and \(f(x^{(i\to1)})=0\). There are \(n2^{n-1}\) edges, and we write</p>
+    \[ V(f)=\text{number of violated edges of } f. \]
+    <div class="thm"><span class="lbl">Claim 8.1.2</span>
+      <p>\(f\) is monotone if and only if it has no violated edges.</p>
+    </div>
+    <p class="proof">A violated edge is itself a violating pair. Conversely, if \((x,y)\) is violating, walk up from \(x\) to \(y\) one coordinate at a time. The values of \(f\) start at 1 and end at 0, so some single step goes from 1 to 0, and that step is a violated edge.</p>
+    <p>So the natural tests look for violated edges, and the theorem we want has the form: <em>if \(f\) is \(\varepsilon\)-far from monotone, it has many violated edges, so a few random edges are likely to find one.</em></p>
+  </div>
+</section>
+
+<!-- ============ 8.2 Verifying and learning ============ -->
+<section class="slide" id="verifySec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.2</span> <span>Verifying and learning monotone functions</span></p>
+    <h2>Verify, learn, or test?</h2>
+    <p><b>Exact test.</b> The naive check goes through every comparable pair \(x\preceq y\). For each \(x\) there are \(2^{n-|x|}-1\) points strictly above it, so the count is</p>
+    \[ \sum_{x\in\{0,1\}^n}\big(2^{n-|x|}-1\big)=3^n-2^n\;\ge\;2^{3n/2-O(\sqrt n)} . \]
+    <p>Claim 8.1.2 gives something cheaper, checking all \(n2^{n-1}\) edges, but that is still exponential in \(n\).</p>
+    <p><b>Learning.</b> Measure distance by the fraction of disagreeing inputs,</p>
+    \[ \mathrm{dist}(f,g)=\Pr_{x\sim\{0,1\}^n}\big[f(x)\ne g(x)\big]. \]
+    <div class="thm"><span class="lbl">Definition 8.2.1 (Learning)</span>
+      <p>An algorithm learns monotone functions if, given query access to an unknown monotone \(f\), accuracy \(\varepsilon\in(0,1)\) and failure probability \(\delta\in(0,1)\), it outputs a (random) \(h:\{0,1\}^n\to\{0,1\}\) with \(\Pr[\mathrm{dist}(f,h)\le\varepsilon]\ge1-\delta\).</p>
+    </div>
+    <div class="thm"><span class="lbl">Theorem 12 (stated without proof)</span>
+      <p>Monotone functions can be learned with \(n^{O(\sqrt n/\varepsilon)}\cdot\log(1/\delta)=2^{\tilde O(\sqrt n/\varepsilon)}\) queries, all at uniformly random points. Conversely, for constant \(\varepsilon\), every learner needs \(2^{\Omega(\sqrt n)}\) queries.</p>
+    </div>
+    <p>Learning is exponentially cheaper than verifying, but still exponential in \(\sqrt n\). The rest of the chapter shows testing costs only a polynomial:</p>
+    \[ \underbrace{\mathrm{poly}(n)}_{\text{testing}}\;\ll\;\underbrace{2^{\tilde\Theta(\sqrt n)}}_{\text{learning}}\;\ll\;\underbrace{2^n}_{\text{exact verification}} \]
+    <div class="onmodel"><span class="lbl">On gemma, \(n=11\)</span>
+      There are \(3^{11}-2^{11}=175{,}099\) comparable pairs and \(11\cdot2^{10}=11{,}264\) edges among the \(2^{11}=2048\) applicants. Eleven attributes are few enough that we <em>did</em> query all 2,048, which gives exact ground truth to check every bound below against.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8.3 Testing ============ -->
+<section class="slide" id="testDefSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.3</span> <span>Testing monotonicity</span></p>
+    <h2>What a tester promises</h2>
+    <div class="thm"><span class="lbl">Definition 8.3.1</span>
+      <p>A tester for monotonicity gets query access to an unknown \(f:\{0,1\}^n\to\{0,1\}\) and an accuracy parameter \(\varepsilon\in(0,1)\), and satisfies:</p>
+      <ul>
+        <li><b>Completeness:</b> if \(f\) is monotone, it outputs “accept” with probability at least \(0.9\).</li>
+        <li><b>Soundness:</b> if \(f\) is \(\varepsilon\)-far from monotone, i.e. \(\min_{g\in\mathrm{Mon}}\mathrm{dist}(f,g)\ge\varepsilon\), it outputs “reject” with probability at least \(0.9\).</li>
+      </ul>
+      <p>The aim is to minimize the query complexity and running time as functions of \(n\) and \(\varepsilon\).</p>
+    </div>
+    <p>Read soundness in its contrapositive form. If the tester accepts with probability at least \(0.1\), then \(f\) is \(\varepsilon\)-close to monotone: <em>some monotone hiring rule agrees with the LLM on all but an \(\varepsilon\) fraction of applicants</em>. If it rejects, it does so because it found a violating pair, two concrete applicant profiles that certify, with no probability involved, that the LLM is not monotone.</p>
+    <p>We write \(\varepsilon(f)=\min_{g\in\mathrm{Mon}}\mathrm{dist}(f,g)\) for the distance to monotone.</p>
+  </div>
+</section>
+
+<!-- ============ 8.4 The edge tester ============ -->
+<section class="slide" id="cubeTestSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.4</span> <span>The edge tester</span></p>
+    <h2>Pick an edge, ask twice</h2>
+    <div class="thm algo"><span class="lbl">Edge tester</span>
+      <ol>
+        <li>Repeat the following for \(t\) iterations.</li>
+        <li>Sample \(x\sim\{0,1\}^n\) and \(i\sim[n]\) uniformly at random, and query \(f(x^{(i\to0)})\) and \(f(x^{(i\to1)})\). If \((x^{(i\to0)},x^{(i\to1)})\) is a violated edge, immediately output “reject.”</li>
+        <li>If no violated edge was found after \(t\) iterations, output “accept.”</li>
+      </ol>
+    </div>
+    <p>Each iteration samples a uniformly random edge out of \(n2^{n-1}\), at a cost of 2 queries. The tester only rejects when it holds a proof of non-monotonicity, so <b>completeness holds with probability 1</b> (one-sided error). Run it below on the 3-cube.</p>
+  </div>
+  <div class="wide fig-row">
+    <div class="fig-svg" id="ctFig"></div>
+    <div class="fig-side">
+      <div class="seg" id="ctSeg" role="group" aria-label="Function">
+        <button data-s="1" class="on">one violation</button><button data-s="2">anti-dictator</button>
+      </div>
+      <div class="sidestat" id="ctStat"></div>
+      <button class="b replay" id="ctReplay">↺ replay</button>
+    </div>
+  </div>
+  <div class="col">
+    <p>For <b>soundness</b> we must show that a far-from-monotone \(f\) has many violated edges. The notes argue in three steps:</p>
+    <ol class="steps">
+      <li><b>Many violating pairs.</b> If \(f\) is \(\varepsilon\)-far, there are many vertex-disjoint violating pairs (Lemma 8.4.1).</li>
+      <li><b>Vertex-disjoint routings.</b> A large subset of them can be routed along vertex-disjoint upward paths, each containing its own violated edge (Lemma 8.4.2).</li>
+      <li><b>Edge sampler.</b> With that many violated edges, few iterations find one (Theorem 14).</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 8.4.1 Vertex-disjoint violating pairs ============ -->
+<section class="slide" id="pairsSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.4.1</span> <span>Vertex-disjoint violating pairs</span></p>
+    <h2>Far means many disjoint violations</h2>
+    <div class="thm"><span class="lbl">Lemma 8.4.1</span>
+      <p>Let \(f\) be \(\varepsilon\)-far from monotone. There is a collection
+      \[ M\subseteq\{(x,y): x\preceq y,\ f(x)=1,\ f(y)=0\} \]
+      of vertex-disjoint violating pairs with \(|M|\ge\varepsilon2^{n-1}\).</p>
+    </div>
+    <p class="proof">Let \(M\) be the largest such collection, and call a point <em>matched</em> if it belongs to a pair of \(M\). Define
+    \[ g(z)=\begin{cases} f(z) & z \text{ unmatched},\\[2pt] \max\{f(z'):\ z' \text{ unmatched},\ z'\preceq z\} & z \text{ matched}.\end{cases} \]
+    We check that \(g\) is monotone. Take \(x\preceq y\).
+    If both are unmatched, \(g=f\) on both, and they are not a violating pair, or we could have added \((x,y)\) to \(M\).
+    If \(x\) is matched and \(g(x)=1\), some unmatched \(z'\preceq x\) has \(f(z')=1\). Then \(z'\preceq y\) too: if \(y\) is matched, \(g(y)=1\) by definition; if \(y\) is unmatched and \(f(y)=0\), then \((z',y)\) would be a violating pair of unmatched points, contradicting maximality.
+    If \(x\) is unmatched and \(y\) matched, then \(x\) itself is in the max defining \(g(y)\), so \(g(y)\ge f(x)=g(x)\).
+    So \(g\in\mathrm{Mon}\), and \(g\) differs from \(f\) only on matched points:
+    \[ \varepsilon\;\le\;\mathrm{dist}(f,g)\;\le\;\frac{2|M|}{2^n}\quad\Longrightarrow\quad |M|\ge\varepsilon2^{n-1}. \]</p>
+    <div class="onmodel"><span class="lbl">On gemma</span>
+      The violation graph (an edge between every violating pair) is bipartite, with hired applicants on one side and rejected ones on the other. Its largest matching, computed in your browser, has <b class="num" data-k="mSize">113</b> pairs, twice the lemma’s guarantee of \(\varepsilon2^{n-1}=\)<span class="num" data-k="mBound">56.5</span>. That is no accident: on any partial order the distance to monotone is exactly the minimum vertex cover of the violation graph, which for a bipartite graph equals its maximum matching (König). So \(\varepsilon(f)\cdot2^n=\)<span class="num" data-k="epsPts">113</span>, and \(\varepsilon(f)=\)<span class="num" data-k="eps">0.0552</span>.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8.4.2 Disjoint routings ============ -->
+<section class="slide" id="routeSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.4.2</span> <span>From violating pairs to violated edges</span></p>
+    <h2>Disjoint routings</h2>
+    <p>Lemma 8.4.1 suggests sampling comparable pairs and hoping to land in \(M\). That fails: there are at least \(2^{3n/2-O(\sqrt n)}\) comparable pairs, so</p>
+    \[ \Pr_{x\preceq y}\big[(x,y)\in M\big]\;\le\;\frac{|M|}{2^{3n/2-O(\sqrt n)}}\;\le\;\varepsilon\,2^{-n/2+O(\sqrt n)}, \]
+    <p>and we would need about \(2^{n/2}/\varepsilon\) samples. On gemma, a random comparable pair lands in \(M\) with probability <span class="num" data-k="mPairFrac">113/175,099</span>. Edges are the right currency: there are only \(n2^{n-1}\) of them, so the exponential factors cancel.</p>
+    <p>Each pair \((x,y)\in M\) has an upward path from a 1 to a 0, and so contains a violated edge. Why doesn’t that already give \(\varepsilon2^{n-1}\) violated edges? Because different pairs could point to the <em>same</em> edge. Imagine a cube with a bottleneck: an “up blob” and a “down blob” joined by one edge that every upward path must cross. We need:</p>
+    <blockquote>If \(r\) violating pairs have <b>vertex-disjoint</b> upward paths, each starting at a point with \(f=1\) and ending at a point with \(f=0\), then \(f\) has at least \(r\) violated edges.</blockquote>
+    <p>Each path contains a violated edge (as in Claim 8.1.2), and disjoint paths contain distinct edges. The tool comes from extremal combinatorics. Let \(L_i=\{x\in\{0,1\}^n:\sum_k x_k=i\}\) be the \(i\)-th <b>level</b> of the cube.</p>
+    <div class="thm"><span class="lbl">Theorem 13 (Lehman–Ron, stated without proof)</span>
+      <p>Let \(0\le i\lt j\le n\), \(S\subseteq L_i\), \(T\subseteq L_j\), and suppose there is a bijection \(\varphi:S\to T\) with \(s\preceq\varphi(s)\) for every \(s\in S\). Then there is another bijection \(\varphi':S\to T\) such that the pairs \((s,\varphi'(s))\) are joined by vertex-disjoint upward paths.</p>
+    </div>
+    <p class="cap editorial-caption">The proof is by induction on \(j-i\) and uses the structure of the hypercube; in particular, it must rule out bottlenecks.</p>
+    <div class="thm"><span class="lbl">Lemma 8.4.2</span>
+      <p>If \(f\) is \(\varepsilon\)-far from monotone, then \(f\) has at least \(\varepsilon2^n/(n(n+1))\) violated edges.</p>
+    </div>
+    <p class="proof">Take \(M\) from Lemma 8.4.1, \(|M|\ge\varepsilon2^{n-1}\). Every pair \((x,y)\in M\) has \(x\preceq y\) and \(x\ne y\) (since \(f(x)\ne f(y)\)), so \(x\in L_i\), \(y\in L_j\) for some \(i\lt j\). Put each pair in the bucket \(M_{i,j}\). There are \(\binom{n+1}{2}=n(n+1)/2\) buckets, so some bucket has
+    \[ |M_{i,j}|\;\ge\;\frac{|M|}{n(n+1)/2}\;\ge\;\frac{\varepsilon2^n}{n(n+1)} \]
+    pairs. Let \(S\subseteq L_i\) be their lower points, \(T\subseteq L_j\) their upper points, and \(\varphi\) map each lower point to its partner; since \(M_{i,j}\) is a matching, \(\varphi\) is a bijection with \(s\preceq\varphi(s)\). Theorem 13 gives \(\varphi'\) with vertex-disjoint routings. Every point of \(S\) has \(f=1\) and every point of \(T\) has \(f=0\), so each rerouted pair is still violating, and each path holds its own violated edge.</p>
+  </div>
+  <div class="wide" style="max-width:900px">
+    <div id="bucketFig"></div>
+    <div class="ctl"><button class="b replay" id="bucketReplay">↺ replay</button></div>
+    <p class="cap editorial-caption">On gemma: the pairs of the maximum matching \(M\), bucketed by the levels \((i,j)\) of their endpoints. Darker cells hold more pairs; the outlined cell is the largest bucket, the one Lemma 8.4.2 would reroute. <span data-k="bucketCap"></span></p>
+  </div>
+</section>
+
+<!-- ============ 8.4.3 Putting everything together ============ -->
+<section class="slide" id="thm14Sec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.4.3</span> <span>Putting everything together</span></p>
+    <h2>The edge tester works</h2>
+    <div class="thm"><span class="lbl">Theorem 14</span>
+      <p>The edge tester with \(t=O(n^3/\varepsilon)\) iterations is a tester for monotonicity with one-sided error.</p>
+    </div>
+    <p class="proof">Completeness holds with probability 1 by Claim 8.1.2, since a monotone function has no violated edges. For soundness, let \(f\) be \(\varepsilon\)-far. By Lemma 8.4.2, each iteration samples a violated edge with probability at least
+    \[ \gamma\;=\;\frac{\varepsilon2^n/(n(n+1))}{n2^{n-1}}\;=\;\frac{2\varepsilon}{n^2(n+1)}, \]
+    independently of the other iterations, so
+    \[ \Pr[\text{output “accept”}]\;\le\;(1-\gamma)^t\;\le\;\exp\!\Big(-\frac{2\varepsilon}{n^2(n+1)}\cdot t\Big)\;\le\;0.1 \]
+    whenever \(t\ge \ln 10\cdot n^2(n+1)/(2\varepsilon)=O(n^3/\varepsilon)\).</p>
+    <div class="onmodel"><span class="lbl">On gemma</span>
+      Lemma 8.4.2 guarantees at least <span class="num" data-k="l842">0.86</span> violated edges; gemma has <b class="num" data-k="vf">200</b>. Theorem 14 asks for <span class="num" data-k="t14">30,298</span> iterations (<span class="num" data-k="q14">60,596</span> queries) to reach 0.9, more than the <span class="num" data-k="qAll">22,528</span> queries it takes to check every edge of an 11-dimensional cube. The polynomial bound only beats brute force for larger \(n\); and the analysis is loose, as the next section shows.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8.4.4 Subsequent improvements ============ -->
+<section class="slide" id="improveSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.4.4</span> <span>Subsequent improvements</span></p>
+    <h2>From \(n^3\) down to \(n\)</h2>
+    <table class="ttab">
+      <thead><tr><th>analysis</th><th>violated edges</th><th>iterations</th></tr></thead>
+      <tbody>
+        <tr><td>matchings + routings (Theorem 14)</td><td>\(\varepsilon2^n/(n(n+1))\)</td><td>\(O(n^3/\varepsilon)\)</td></tr>
+        <tr><td>better bucketing</td><td>\(\Omega(\varepsilon2^n/n)\)</td><td>\(O(n^2/\varepsilon)\)</td></tr>
+        <tr><td>optimal analysis</td><td>\(\Omega(\varepsilon2^n)\)</td><td>\(O(n/\varepsilon)\)</td></tr>
+      </tbody>
+    </table>
+    <p><b>Better bucketing.</b> Lemma 8.4.2 paid for all \(n(n+1)/2\) pairs of levels, but most of the cube lies within \(O(\sqrt{n\log(1/\varepsilon)})\) levels of \(n/2\). By concentration, all but \(o(\varepsilon2^n)\) points lie there, so only \(O(n)\) buckets matter, some bucket holds \(\Omega(\varepsilon2^n/n)\) pairs, and the tester needs \(O(n^2/\varepsilon)\) iterations.</p>
+    <p><b>The optimal analysis.</b> In fact \(\Omega(\varepsilon2^n)\) edges are violated, so \(O(n/\varepsilon)\) iterations suffice. This is tight for the edge tester: the anti-dictator \(f(x)=1-x_1\) is \(\tfrac12\)-far, yet only the \(2^{n-1}\) edges in direction 1 are violated, a \(1/n\) fraction of all edges.</p>
+    <p>The notes cite this result without proving it. Its original proof (Goldreich, Goldwasser, Lehman, Ron and Samorodnitsky) “sorts” the function one direction at a time with a switch operator. We sketch it in the next two sections, because Part II runs exactly this repair on gemma. Write \(\delta_i(f)\) for the fraction of direction-\(i\) edges that are violated, so that</p>
+    \[ \Pr_{\text{edge}}[\text{violated}]=\frac1n\sum_{i=1}^n\delta_i(f), \qquad\text{and the goal is}\qquad \varepsilon(f)\;\le\;\sum_{i=1}^n\delta_i(f). \]
+  </div>
+</section>
+
+<!-- ============ 8.4.4 sketch: sorting operator ============ -->
+<section class="slide" id="sortOpSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.4.4</span> <span>The optimal analysis, sketched (1 of 2)</span></p>
+    <h2>The sorting operator</h2>
+    <p>\(S_i\) looks at every edge in direction \(i\), and wherever the hired applicant sits below the rejected one, it swaps the two labels. Afterwards direction \(i\) is clean, and it changed exactly \(2\cdot\delta_i(f)2^{n-1}=\delta_i(f)2^n\) labels. Watch the labels trade places.</p>
+  </div>
+  <div class="wide fig-row">
+    <div class="fig-svg" id="soFig"></div>
+    <div class="fig-side">
+      <div class="ctl" style="margin-top:0"><button class="b" id="soNext">Apply S₁</button><button class="b replay" id="soReset">↺ reset</button></div>
+      <div class="sidestat" id="soStat"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8.4.4 sketch: key lemma ============ -->
+<section class="slide" id="lemmaSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.4.4</span> <span>The optimal analysis, sketched (2 of 2)</span></p>
+    <h2>Sorting along \(i\) never hurts \(j\)</h2>
+    <div class="thm"><span class="lbl">Key lemma</span>
+      <p>For \(j\ne i\): \(\quad\delta_j(S_if)\le\delta_j(f).\)</p>
+    </div>
+    <p>Directions \(i\) and \(j\) only meet inside \(2\times2\) squares (fix the other \(n-2\) coordinates). Rows are \(i\)-edges and columns are \(j\)-edges. After sorting, a row is determined by its number of ones, \(c_0\) for the bottom row and \(c_1\) for the top. If \(c_0\le c_1\) the sorted square has no violated column. If \(c_0>c_1\) it has exactly \(c_0-c_1\), and before sorting the bottom row already had \(c_0\) ones under a row with only \(c_1\), so at least \(c_0-c_1\) columns were violated. Below are all sixteen labelings: the vermilion count never goes up.</p>
+  </div>
+  <div class="wide">
+    <div id="lemmaFig" class="lemma-grid"></div>
+    <div class="ctl" style="justify-content:center"><button class="b replay" id="lemmaReplay">↺ replay</button></div>
+    <p class="cap editorial-caption">Each square: before → after sorting both rows (direction \(i\) horizontal). The number under each square is its count of violated \(j\)-edges.</p>
+  </div>
+  <div class="col">
+    <p>Apply \(S_1,S_2,\dots,S_n\) in turn. Each step cleans its own direction, and by the lemma never dirties another, so the result is monotone after at most \(\sum_i\delta_i(f)\,2^n\) changes:</p>
+    \[ \varepsilon(f)\;\le\;\sum_{i=1}^n\delta_i(f)\quad\Longleftrightarrow\quad\Pr_{\text{edge}}[\text{violated}]\;\ge\;\frac{\varepsilon(f)}{n}. \]
+    <p>With \(t=\lceil n\ln 10/\varepsilon\rceil\) iterations the tester rejects an \(\varepsilon\)-far \(f\) with probability at least \(1-(1-\varepsilon/n)^t\ge0.9\).</p>
+  </div>
+</section>
+
+<!-- ============ 8.4.4 beyond edges ============ -->
+<section class="slide" id="beyondSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">8.4.4</span> <span>Beyond edges</span></p>
+    <h2>The pair tester and \(\sqrt n\)</h2>
+    <p>The analysis of the edge tester is tight, but a <b>pair tester</b> does better. It samples \(x\sim\{0,1\}^n\), then \(t\sim\{1,2,4,8,\dots,\sqrt n\}\), flips \(t\) of the 0-coordinates of \(x\) to get \(y\), and checks whether \((x,y)\) is a violating pair. Its analysis is much harder and relies on <em>directed isoperimetric inequalities</em>.</p>
+    <div class="thm"><span class="lbl">Theorem 15</span>
+      <p>There is a non-adaptive tester for monotonicity with one-sided error that makes \(\tilde O(\sqrt n/\varepsilon^2)\) queries.</p>
+    </div>
+    <p>And \(\sqrt n\) is the right answer for constant \(\varepsilon\): lower bounds were proved first for non-adaptive one-sided testers, then for non-adaptive two-sided testers, and then, in a sequence of works, for general adaptive algorithms.</p>
+    <p class="cap editorial-caption">On gemma the violations are local: <span class="num" data-k="gap1">54</span> of the <span class="num" data-k="mSize">113</span> matched pairs are single edges, and <span class="num" data-k="gap2">32</span> more differ in two attributes. Long jumps buy little here, which is why Part II runs the edge tester.</p>
+  </div>
+</section>
+
+<div class="part col"><p class="partlbl">Part II</p><p class="parttitle">The lab: gemma3:4b on 2,048 applicants</p></div>
+
+<!-- ============ II.1 levels ============ -->
+<section class="slide" id="levelsSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.1</span> <span>On average</span></p>
+    <h2>More qualified, more hired, on average</h2>
+    <p>Here is every one of the 2,048 applicants, placed by how many qualifications they hold and by gemma’s P(Yes). The level averages climb steadily. But averages are not the property. Monotonicity is a statement about <em>every</em> comparable pair.</p>
+  </div>
+  <div class="wide">
+    <div class="canvas-fig"><canvas id="levelsCanvas" aria-label="2048 applicants by qualification count and P(Yes)"></canvas></div>
+    <div class="ctl"><button class="b replay" id="levelsReplay">↺ replay</button></div>
+    <p class="cap editorial-caption">Each dot is one applicant (indigo: hired, P(Yes) &gt; 0.5). The dark line joins the mean P(Yes) at each level. The applicant counts per level are the binomial coefficients C(11, k).</p>
+  </div>
+</section>
+
+<!-- ============ II.2 Threads ============ -->
+<section class="slide" id="threadsSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.2</span> <span>Chains</span></p>
+    <h2>Dip-dyed threads</h2>
+    <p>Choose an order in which an applicant could pick up the eleven qualifications, one at a time. That route from nothing to everything passes through twelve applicants, and it is called a <em>maximal chain</em>. Draw it as a thread running bottom to top, dyed indigo wherever the model says Yes and left undyed wherever it says No.</p>
+    <p>If the rule is monotone, every thread dyes exactly once: undyed at the bottom, indigo from some height upward, never pale again. And the converse holds. Any violation <span class="math">x ≺ y</span> with <span class="math">f(x)=1</span>, <span class="math">f(y)=0</span> lies on some chain, which then goes back down. So <b>f is monotone exactly when every chain switches at most once.</b> Here are <span class="num" data-k="nChains">3000</span> random chains through gemma’s answers, sorted by the height at which they first take the dye.</p>
+  </div>
+  <div class="wide" id="thrFigOnly">
+    <div class="threads-wrap">
+      <div>
+        <div class="threads-fig" id="thrFig">
+          <canvas id="thrCanvas" aria-label="Random maximal chains drawn as threads"></canvas>
+          <canvas id="thrOver" aria-hidden="true"></canvas>
+        </div>
+        <div class="statline">
+          <span class="bigstat" id="thrPct">—</span>
+          <span id="thrPctLbl">of threads go back down</span>
+        </div>
+      </div>
+      <aside class="card" id="thrCard">
+        <h4>One thread</h4>
+        <div class="hint">Hover over or tap a thread to read its story, one qualification at a time.</div>
+      </aside>
+    </div>
+    <div class="ctl" id="thrCtl">
+      <div class="seg" role="group" aria-label="Function shown">
+        <button class="on" data-mode="gemma">gemma3:4b</button>
+        <button data-mode="mono">show a monotone function</button>
+      </div>
+    </div>
+    <p class="cap editorial-caption" id="thrCap">Each thread is one random ordering of the eleven qualifications; bottom = no qualifications, top = all eleven. Indigo = hired (P(Yes) &gt; 0.5). A <span class="v">vermilion</span> tick marks the step where a hired applicant gains a qualification and is rejected.</p>
+  </div>
+  <div class="col">
+    <p>Only <span class="num" data-k="edgeFrac">1 in 56</span> edges of the cube is violated, but a chain takes eleven steps, and <span class="num" data-k="chainPct">10%</span> of chains stumble on at least one. The vermilion ticks bunch in the middle of the threads: <span class="num" data-k="midShare">157 of 200</span> violated edges leave from an applicant with 4 to 6 qualifications. Press <em>show a monotone function</em> to see the repair from Part I run on gemma. It uses the same amount of dye, since exactly as many applicants are hired, only rearranged so that every thread dyes once.</p>
+  </div>
+</section>
+
+<!-- ============ II.3 influence ============ -->
+<section class="slide" id="influenceSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.3</span> <span>Directions</span></p>
+    <h2>Which qualifications push the wrong way?</h2>
+    <p>Count, for each qualification, the edges where adding it flips the answer. Flips from No to Yes are the qualification doing its job. Flips from Yes to No are violated edges: \(V(f)\), split by direction into the \(\delta_i\) of §8.4.4. Most qualifications only ever help. Three of them, leadership, referral and certifications, sometimes hurt.</p>
+  </div>
+  <div class="wide" style="max-width:900px">
+    <div id="inflFig"></div>
+    <div class="ctl"><button class="b replay" id="inflReplay">↺ replay</button></div>
+    <p class="cap editorial-caption">Out of 1,024 edges per direction. <span class="v">Left: Yes → No (violations)</span>. <span class="ind">Right: No → Yes</span>. Both sides use the same scale.</p>
+  </div>
+</section>
+
+<!-- ============ II.4 One sentence ============ -->
+<section class="slide" id="sentenceSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.4</span> <span>A witness</span></p>
+    <h2>One sentence</h2>
+    <p>By Claim 8.1.2, a single violated edge is a proof that the rule is not monotone. Here is one. The two prompts below are identical except for one clause, and the second applicant is strictly more qualified.</p>
+  </div>
+  <div class="wide">
+    <div class="pair" id="pair"></div>
+    <p class="cap editorial-caption">Both prompts are rendered from the same template the lab used. The numbers are gemma’s P(Yes), normalized over the Yes/No tokens.</p>
+  </div>
+</section>
+
+<!-- ============ II.5 The walk down ============ -->
+<section class="slide" id="walkSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.5</span> <span>A chain, read aloud</span></p>
+    <h2>The walk down from Yes</h2>
+    <p>Follow one chain by hand. Start with an applicant who is willing to relocate and has two strong references, and nothing else. Gemma already says Yes. Now add qualifications, one per line.</p>
+    <div class="ledger" id="ledger"></div>
+    <p class="reveal">Six qualifications added in a row, each leaving the answer at Yes. The seventh, leadership, ends the climb.</p>
+  </div>
+</section>
+
+<!-- ============ II.6 portfolio ============ -->
+<section class="slide" id="portfolioSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.6</span> <span>Overqualified?</span></p>
+    <h2>The portfolio decides which way experience pushes</h2>
+    <p>Average the change in P(Yes) from adding a qualification, grouped by how many qualifications the applicant already has, and split on whether they have a public portfolio. With a portfolio, certifications and leadership help, and they help less once the applicant is already a sure hire. Without one, they hurt, and they hurt more the stronger the rest of the résumé: “manager, no code.” Of the <span class="num" data-k="hiRej">23</span> applicants with eight or more qualifications whom gemma rejects, <span class="num" data-k="hiRejNoPort">all 23</span> lack a portfolio.</p>
+  </div>
+  <div class="wide" style="max-width:1000px">
+    <div id="portFig" class="small-multiples"></div>
+    <div class="ctl"><button class="b replay" id="portReplay">↺ replay</button></div>
+    <p class="cap editorial-caption">Mean Δ P(Yes) = g(x + qualification) − g(x) over all applicants x lacking it, by the number of qualifications x already holds. <span class="ind">Indigo: x has a portfolio.</span> <span class="v">Vermilion: x has none.</span> The right panel adds the portfolio itself. It helps everywhere and never hurts on average: the monotone contrast.</p>
+  </div>
+</section>
+
+<!-- ============ II.7 Tester ============ -->
+<section class="slide" id="testerSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.7</span> <span>The edge tester, live</span></p>
+    <h2>The hiker with a Geiger counter</h2>
+    <p>The tester knows none of this. It picks a random edge of gemma’s cube: a random applicant and a random qualification they lack. It asks the model twice, once without that qualification and once with it, and rejects the moment it sees Yes turn into No. Each step costs two queries.</p>
+  </div>
+  <div class="wide">
+    <div class="tester">
+      <div>
+        <div class="ctl">
+          <button class="b" id="tStep">Take a step</button>
+          <button class="b" id="tAuto">Auto</button>
+          <button class="b" id="tReset">Reset</button>
+          <button class="b" id="tDemo" title="Seeded run, identical every time">Replay demo</button>
+          <label class="tog"><input type="checkbox" id="tSound"> sound</label>
+        </div>
+        <div class="log" id="tLog" aria-live="polite"></div>
+        <div class="verdictline" id="tVerdict"></div>
+      </div>
+      <div class="tally">
+        <span class="big" id="tEdges">0</span><span class="lbl">edges sampled</span>
+        <span class="big" id="tQueries">0</span><span class="lbl">queries to gemma</span>
+        <span class="big" id="tViol">0</span><span class="lbl">violations caught</span>
+      </div>
+    </div>
+    <div class="ctl"><button class="b" id="tMany">Run 1000 testers</button></div>
+    <div class="hist" id="tHist"></div>
+    <p class="cap editorial-caption" id="tCap">A random edge is violated with probability <span data-k="pEdge">200/11264</span>, so a tester needs <span data-k="meanEdges">≈56</span> edges on average to catch gemma. The worst-case analyses promise less. With ε = <span data-k="eps">0.0552</span>, the optimal analysis (at least ε/n of the edges are violated) needs <span data-k="bound">460</span> edges to reject with probability 0.9, and Theorem 14 needs <span data-k="t14">30,298</span>.</p>
+  </div>
+</section>
+
+<!-- ============ II.8 curves ============ -->
+<section class="slide" id="curvesSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.8</span> <span>How many queries?</span></p>
+    <h2>The guarantee, and the truth</h2>
+    <p>The optimal analysis guarantees a violated edge with probability at least \(\varepsilon/n\), and Theorem 14 at least \(2\varepsilon/(n^2(n+1))\). On gemma the true rate is about <span class="num" data-k="slackRatio">3.5</span> times the first, so the tester reaches the 0.9 confidence of Definition 8.3.1 after <span class="num" data-k="q90edge">258</span> queries, not the <span class="num" data-k="q90bound">919</span> the optimal guarantee needs, let alone Theorem 14’s <span class="num" data-k="q14">60,596</span>.</p>
+  </div>
+  <div class="wide" style="max-width:900px">
+    <div id="curveFig"></div>
+    <div class="ctl"><button class="b replay" id="curveReplay">↺ replay</button></div>
+    <p class="cap editorial-caption">Probability that the edge tester has rejected after q queries (q/2 edges). Solid: exact, 1 − (1 − p<sub>edge</sub>)<sup>q/2</sup> with p<sub>edge</sub> measured on gemma. Dashed: the optimal analysis’s guarantee for any function with this ε, 1 − e<sup>−(q/2)·ε/n</sup>. Theorem 14’s guarantee stays near 0 across this whole range.</p>
+  </div>
+</section>
+
+<!-- ============ II.9 Proof as settling ============ -->
+<section class="slide" id="sortSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.9</span> <span>The proof, run on the model</span></p>
+    <h2>Settling, one direction at a time</h2>
+    <p>Now run the sorting repair of §8.4.4 on gemma’s full truth table. Each strip below counts the violated edges in one direction, and the grey ticks show where each strip started. Sort along a direction and its strip empties. The key lemma promises that the other strips never grow.</p>
+  </div>
+  <div class="wide" style="max-width:860px">
+    <div class="strips" id="strips"></div>
+    <div class="ctl indent">
+      <button class="b" id="sNext">Sort along next direction</button>
+      <button class="b" id="sAll">Sort all</button>
+      <button class="b" id="sReset">Reset</button>
+    </div>
+    <div class="sorttally indent">
+      <span><b id="sWrites">0</b>label writes</span>
+      <span><b id="sChanged">0</b>applicants changed</span>
+      <span><b id="sViol">200</b>violated edges left</span>
+      <span><b id="sHired">1193</b>hired (never changes)</span>
+    </div>
+    <div class="endmsg indent" id="sEnd"></div>
+  </div>
+  <div class="col" style="margin-top:28px">
+    <p>The repair is valid but not optimal. The exact distance is Lemma 8.4.1’s matching made exact, a maximum matching in the violation graph: <span class="num" data-k="epsPts">113</span> applicants. The sorted repair changes about twice that many. The analysis only needs it to stay within \(\sum_i\delta_i\cdot2^n\).</p>
+  </div>
+</section>
+
+<!-- ============ II.10 variant ============ -->
+<section class="slide" id="variantSec">
+  <div class="col">
+    <p class="kicker"><span class="section-no">II.10</span> <span>One phrase in the prompt</span></p>
+    <h2>Drop “a strong applicant pool”</h2>
+    <p>The base prompt says the startup has a single opening and a strong applicant pool. Remove that phrase and rerun all 2,048 prompts. Gemma hires more people, and the referral violations nearly vanish. An internal referral looks suspicious only when the model is told that jobs are scarce. Leadership and certifications keep pushing down in both versions.</p>
+  </div>
+  <div class="wide" style="max-width:900px">
+    <div id="varTable"></div>
+    <div id="varFig"></div>
+    <div class="ctl"><button class="b replay" id="varReplay">↺ replay</button></div>
+    <p class="cap editorial-caption">Violated edges per direction. Solid: base prompt (“single opening and a strong applicant pool”). Outline: without that phrase.</p>
+  </div>
+</section>
+
+<!-- ============ Closing ============ -->
+<section class="slide" id="closeSec">
+  <div class="hero small" id="heroEnd" aria-hidden="true"></div>
+  <div class="col">
+    <p>Most of the mountain is honest. Climb from the foot along a random path and nine times in ten the snow only thickens. Gemma hires more of the qualified than the unqualified, and only <span class="num" data-k="epsPts">113</span> of its <span class="num" data-k="M">2048</span> answers would have to change to make the rule monotone. But the bare patches are real and you can name them: the referral that counts against you when the pool is strong, the team-lead line on a résumé with no portfolio. A tester walking blind finds one in a few dozen steps, and a single one is proof.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    Data: gemma3:4b via Ollama, all 2<sup>11</sup> prompts of the course’s <code>DEFAULT_CUBE</code>. Variant “base” uses the strong-applicant-pool framing; “nopool” drops it. P(Yes) is normalized over the Yes/No tokens, and f = [P(Yes) &gt; 0.5]. Every number and figure on this page is computed in your browser from <code>data.js</code>.
+    Regenerate it with <code>python experiments/export_web.py base nopool</code> after running the experiments (see the project README).
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="hero.js"></script>
+<script src="figs.js"></script>
+<script src="page.js"></script>
+<script>
+  window.addEventListener("load", function () {
+    if (window.renderMathInElement) renderMathInElement(document.body, {
+      delimiters: [{left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false}],
+      throwOnError: false
+    });
+  });
+</script>
+<script src="../assets/js/nav.js" data-week="8" defer></script>
+</body>
+</html>

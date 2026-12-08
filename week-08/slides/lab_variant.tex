@@ -1,0 +1,31 @@
+\begin{frame}{Robustness: drop the scarcity framing}
+  \small
+  Variant: delete \emph{``The startup has a single opening and a strong applicant pool.''} Re-query all 2048 points.
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\textwidth]{figs/compare_variants.pdf}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        & base & no pool \\ \midrule
+        hire rate & \R{base}{hire_rate} & \R{nopool}{hire_rate} \\
+        $\varepsilon(f)$ & \R{base}{eps} & \R{nopool}{eps} \\
+        violated edges & \R{base}{violated_edges} & \R{nopool}{violated_edges} \\
+        $\delta_{\text{referral}}$ & \R{base}{viol-referral} & \R{nopool}{viol-referral} \\
+        $\mathbb E[\Delta g]$ referral & \R{base}{dg-referral} & \R{nopool}{dg-referral} \\
+        $\delta_{\text{team lead}}$ & \R{base}{viol-leadership} & \R{nopool}{viol-leadership} \\
+        $\delta_{\text{certs}}$ & \R{base}{viol-certification} & \R{nopool}{viol-certification} \\
+        edge-tester queries & \R{base}{queries_for_2_3_edge} & \R{nopool}{queries_for_2_3_edge} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{itemize}
+    \item \textbf{Referral} becomes nearly monotone (62 $\to$ 5 violated edges): its penalty came from the competitive framing.
+    \item \textbf{Team lead / certs} violations survive, so the overqualification effect is a property of the model, not the prompt. Still \alert{\R{nopool}{epspct}\% far} from monotone.
+  \end{itemize}
+\end{frame}

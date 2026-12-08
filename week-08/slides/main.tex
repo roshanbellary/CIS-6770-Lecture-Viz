@@ -1,0 +1,101 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage{amsmath,amssymb,booktabs,tikz,tcolorbox,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ---- palette (matches the matplotlib figures) ----
+\definecolor{vblue}{HTML}{257DE0}
+\definecolor{vred}{HTML}{EC4647}
+\definecolor{vorange}{HTML}{F47230}
+\definecolor{vgray}{HTML}{BDBDBD}
+\definecolor{vink}{HTML}{191919}
+\definecolor{vpaper}{HTML}{FBF8F2}
+\newcommand{\serifpar}{\fontfamily{ppl}\selectfont}
+\setbeamercolor{alerted text}{fg=vred}
+\setbeamercolor{progress bar}{fg=vblue}
+\setbeamercolor{block title}{bg=vblue!12,fg=vink}
+\setbeamercolor{block body}{bg=vblue!4}
+
+\newtcolorbox{algorithmbox}[1]{colback=vblue!4,colframe=vblue!60,
+  fonttitle=\bfseries\small,title={#1},boxrule=0.5pt,arc=2pt,fontupper=\small}
+
+% ---- \cubethree{f000}{f100}{f010}{f001}{f110}{f101}{f011}{f111} ----
+% Hasse diagram of {0,1}^3; filled = 1; red edge = violated (1 below, 0 above).
+\newcommand{\cubethree}[8]{%
+  \def\vA{#1}\def\vB{#2}\def\vC{#3}\def\vD{#4}%
+  \def\vE{#5}\def\vF{#6}\def\vG{#7}\def\vH{#8}%
+  \coordinate (A) at (0,0);   % 000
+  \coordinate (B) at (-1,0.8);% 100
+  \coordinate (C) at (0,0.8); % 010
+  \coordinate (D) at (1,0.8); % 001
+  \coordinate (E) at (-1,1.6);% 110
+  \coordinate (F) at (0,1.6); % 101
+  \coordinate (G) at (1,1.6); % 011
+  \coordinate (H) at (0,2.4); % 111
+  \cubeedge{A}{B}{\vA}{\vB}\cubeedge{A}{C}{\vA}{\vC}\cubeedge{A}{D}{\vA}{\vD}%
+  \cubeedge{B}{E}{\vB}{\vE}\cubeedge{B}{F}{\vB}{\vF}%
+  \cubeedge{C}{E}{\vC}{\vE}\cubeedge{C}{G}{\vC}{\vG}%
+  \cubeedge{D}{F}{\vD}{\vF}\cubeedge{D}{G}{\vD}{\vG}%
+  \cubeedge{E}{H}{\vE}{\vH}\cubeedge{F}{H}{\vF}{\vH}\cubeedge{G}{H}{\vG}{\vH}%
+  \cubenode{A}{\vA}{000}\cubenode{B}{\vB}{100}\cubenode{C}{\vC}{010}\cubenode{D}{\vD}{001}%
+  \cubenode{E}{\vE}{110}\cubenode{F}{\vF}{101}\cubenode{G}{\vG}{011}\cubenode{H}{\vH}{111}%
+}
+\newcommand{\cubeedge}[4]{%
+  \ifnum#3=1 \ifnum#4=0
+     \draw[vred,line width=1.6pt] (#1)--(#2);
+  \else \draw[vgray] (#1)--(#2); \fi
+  \else \draw[vgray] (#1)--(#2); \fi}
+\newcommand{\cubenode}[3]{%
+  \ifnum#2=1
+    \node[circle,fill=vblue,draw=vblue,inner sep=0pt,minimum size=13pt,
+          text=white,font=\tiny] at (#1) {#3};
+  \else
+    \node[circle,fill=white,draw=gray,inner sep=0pt,minimum size=13pt,
+          font=\tiny] at (#1) {#3};
+  \fi}
+
+\input{numbers}
+\title{Monotonicity Testing}
+\subtitle{If you are more qualified, is the LLM more likely to hire you?}
+\author{Lecture 8 \;$\cdot$\; CIS 6770: Property Testing in the Age of LLMs}
+\date{}
+
+\begin{document}
+\maketitle
+
+{\setbeamercolor{background canvas}{bg=vpaper}
+\begin{frame}[plain]
+  \centering
+  \includegraphics[height=0.86\paperheight]{figs/hero_both.png}
+  \par{\serifpar\small Same mountain, same amount of snow. On the left, climbing only ever takes you into snow.}
+\end{frame}
+}
+
+\begin{frame}{Today}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Theory}
+      \begin{itemize}\small
+        \item Monotone Boolean functions on $\{0,1\}^n$
+        \item Verify vs.\ learn vs.\ test
+        \item Edge tester: disjoint pairs $\to$ routings $\to$ $O(n^3/\varepsilon)$
+        \item Improvements to $O(n/\varepsilon)$: sorting
+        \item Beyond edges: $\tilde O(\sqrt n)$ and lower bounds
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Lab}
+      \begin{itemize}\small
+        \item gemma3:4b as a hiring classifier, $n=11$
+        \item All $2^{11}=2048$ points queried exactly
+        \item Exact $\varepsilon(f)$ vs.\ what the testers see
+        \item Witnesses: who gets hired, who does not
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\input{theory}
+\input{lab}
+
+\end{document}

@@ -1,0 +1,33 @@
+% Include this section in the class paper with graphicx, caption, and the figures/ directory.
+\providecommand{\weekSixPageBreak}{}
+
+% Keep each screenshot with the paragraph that introduces it.
+\newcommand{\weekSixScreenshot}[4]{%
+  \begin{center}
+    \includegraphics[height=#2]{figures/#1.png}\par
+    \captionof{figure}{#4}\label{fig:week6-#3}
+  \end{center}%
+}
+
+\section{Testing for equivalence relations (Week 6)}
+
+When first reading the Week 6 notes, the rule for transitivity was clear, but it was harder to visualize how single verdicts could break it. The visualization starts with eight answers to one question. In Figure~\ref{fig:week6-verdicts}, the judge matches ``Australian Capital Territory'' to ``Canberra, ACT,'' and ``Canberra, ACT'' to ``Canberra.'' The judge leaves ``Australian Capital Territory'' and ``Canberra'' unmatched. An adjacency matrix was added next to the graph, so a reader can experiment by changing a verdict to see the effect in both views. The graph shows the two edges and the missing third edge of an induced $P_3$. The adjacency matrix also shows which verdicts produce that pattern.
+
+\weekSixScreenshot{week6-verdicts}{2.50in}{verdicts}{Verdicts appear as edges on the left and matrix entries on the right. The dashed red boxes highlight the missing matches.}
+
+In the notes, the Pivot algorithm builds a clustering one group at a time. The figure shows when the order of the pivots matters. Figure~\ref{fig:week6-pivot} lets the reader select each pivot and highlights the group it forms with its remaining neighbors. On the consistent graph, any pivot removes its entire clique, so a different order recovers the same groups. The reader can switch to the noisy judge, and here a different order can change the groups themselves. Answers stay in the same spots so that runs can be compared.
+
+\weekSixScreenshot{week6-pivot}{2.44in}{pivot}{Two steps of Pivot, consistent graph. Colored regions are already formed groups. Pale vertices not yet chosen.}
+
+\weekSixPageBreak
+
+Then, the proof uses first sample $V_1$ to propose a clustering and second sample $V_2$ to check it. But a key step is how $V_1$ determines where answers outside the sample can fit. This visualization reuses the same graph from Pivot. It also rings the sampled vertices to show how the three cliques form. An answer can join one clique if it matches every member of that clique and no others in the sample. With no matches, it stays unattached. A partial match within a clique or a match across cliques is a violation. The colors show how the three cases lead to the proposed clustering $A'$ (Figure~\ref{fig:week6-sample}).
+
+\weekSixScreenshot{week6-first-sample}{2.36in}{sample}{Ringed vertices are from the first sample. Blue, green, and purple show the three groups. Grey vertices are for unattached answers, and red is for any violations.}
+
+The next visualization shows the disagreements with $A'$ that the second sample can use. For example, if two answers match the same sampled clique but do not match each other, then any vertex in that clique will be the middle vertex of an induced $P_3$. So sorting the matrix by the groups in Figure~\ref{fig:week6-sample} puts all disagreements between unattached answers in one gray block. The gray block separates those pairs from the gold pairs the second sample can use. Hovering over a gold cell shows where the judge's verdicts contradict each other (Figure~\ref{fig:week6-disagreements}).
+
+\weekSixScreenshot{week6-disagreements}{2.21in}{disagreements}{Gold marks 254 of the 286 entries where the judge's verdicts and the proposed clustering disagree. Hovering reveals the violation.}
+
+The gold cells make the two ways the test can miss a violation easier to picture. The two segments of the bar show how much each case contributes to the bound. One accounts for the first sample leaving too few usable disagreements, and the other accounts for the second sample missing those disagreements. Varying the sample size and $\varepsilon$ shows why a sample size proportional to $1/\varepsilon$ keeps the second term small as $\varepsilon$ decreases.
+\par

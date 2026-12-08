@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5: Rankings in LLM-as-a-judge</title>
+<meta name="description" content="CIS 6770, Week 5: testing whether an LLM judge's pairwise answers come from a ranking, with interactive figures on real gemma3:4b verdicts.">
+
+<!-- KaTeX typesets the equations. -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../assets/css/editorial.css">
+<link rel="stylesheet" href="viz/w5.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script defer src="data.js"></script>
+<script defer src="viz/w5.js"></script>
+
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  .notes {
+    max-width: calc(var(--editorial-wide) + 2 * var(--editorial-gutter));
+    margin: 0 auto;
+    padding: 5.5rem var(--editorial-gutter) 7rem;
+    color: var(--editorial-ink);
+    font: var(--latex-size, 19px)/1.5 "KaTeX_Main", var(--latex-font, Georgia, serif);
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+  .notes > :not(.w5-fig) {
+    max-width: var(--latex-measure, 43.5rem);
+    margin-inline: auto;
+    color: var(--latex-ink, #111);
+  }
+  .notes p:not(:where(.w5-fig *)) { margin-block: 0 1.15em; text-align: justify; hyphens: manual; }
+  .katex:not(.w5-fig *) { font-size: 1em; }
+  .katex-display:not(.w5-fig *) { margin-block: 1.1em; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+  /* Headings and prose follow the original LaTeX book layout. */
+  .notes > .chapter-heading { margin-bottom: 3.6rem; }
+  .chapter-label { font-size: 1.95em; font-weight: 700; margin: 0 0 1.6rem; line-height: 1.2; }
+  .chapter-heading h1 { font-size: 2.45em; font-weight: 700; line-height: 1.18; margin: 0; }
+  .notes > h2 { font-weight: 700; line-height: 1.25; scroll-margin-top: 24px; font-size: 1.42em; margin-block: 2.6rem 1.25rem; }
+  .notes > h2 .num { margin-right: 0.85em; }
+
+  .notes > blockquote {
+    max-width: calc(min(100%, var(--latex-measure, 43.5rem)) - 5.2em);
+    margin-block: 1.5em;
+    padding: 0;
+  }
+  .notes > blockquote p { margin: 0; }
+
+  .notes :is(ul, ol):not(.w5-fig *) { margin-block: 1.1em 1.25em; padding-left: 2.6em; }
+  .notes li:not(.w5-fig *) { margin-block: 0.6em; text-align: justify; }
+  .notes li ul:not(.w5-fig *) { margin-block: 0.4em 0.2em; list-style: "– "; padding-left: 1.6em; }
+
+  /* Theorem-like environments: bold label, italic body */
+  .env { margin-block: 1.15em; }
+  .env > p, .env li { font-style: italic; }
+  .env .label { font-weight: 700; font-style: normal; }
+  .env strong { font-style: normal; }
+  .env > p:last-child { margin-bottom: 0; }
+
+  .proof { margin-block: 1.5em 1.6em; }
+  .proof .proof-label { font-style: italic; }
+  .proof .proof-label.bold { font-style: normal; font-weight: 700; margin-right: 0.4em; }
+  .proof p:last-child { margin-bottom: 0; }
+  .qed { float: right; margin-left: 1em; font-style: normal; }
+  .qed-eq { display: flex; align-items: baseline; }
+  .qed-eq > span:first-child { flex: 1; }
+
+  a.cite { color: inherit; text-underline-offset: 2px; }
+  .notes > ol.references { padding-left: 1.6em; font-size: 0.9em; }
+  .notes > ol.references li { text-align: left; scroll-margin-top: 24px; }
+  .notes > ol.references a { color: inherit; text-underline-offset: 2px; }
+  .runin { font-weight: 700; margin-right: 0.9em; }
+
+  @media (max-width: 600px) {
+    .notes { font-size: 17px; padding-top: 3rem; }
+    .notes > blockquote { max-width: calc(100% - 2.4em); margin-block: 1.3em; }
+    .notes :is(ul, ol):not(.w5-fig *) { padding-left: 1.6em; }
+    .notes :is(p, li):not(.w5-fig *) { text-align: left; }
+  }
+</style>
+</head>
+<body class="editorial-page">
+<main class="notes">
+
+<header class="chapter-heading">
+  <div class="chapter-label">Chapter 5</div>
+  <h1>Week 5: Rankings in LLM-as-a-judge</h1>
+</header>
+
+<p>Let’s consider the following problem:</p>
+
+<blockquote>
+<p>We use an LLM-as-a-judge to determine pairwise comparisons among \(n\) documents. That is, for any two documents \(i, j \in [n]\), we can ask an LLM whether \(i\) is “better than” \(j\). The LLM produces an answer of “yes” or “no.” Can we verify whether or not the LLM has a consistent ranking among the elements?</p>
+</blockquote>
+
+<p>The above is an internal consistency check, to make sure that the LLM really does have an internal mechanism to rank objects. For example, the following would be a clear failure mode: if the LLM said “\(i\) is better than \(j\)” (which we can denote \(i > j\), and “\(j\) is better than \(k\)” (which we denote \(j > k\)), but also that “\(k\) is better than \(i\)” (which we denote by \(k > i\)) then that would be inconsistent! We’d have</p>
+
+\[ i > j > k > i, \]
+
+<p>giving us evidence that the LLM does not exhibit a true ranking of objects!</p>
+
+<h2 id="sec-5-1"><span class="num">5.1</span>Rankings and Tournaments.</h2>
+
+<p>We can formalize the above problem as one of determining whether an unknown orientation of a complete graph is acyclic or not. Specifically, we consider the following two equivalent objects:</p>
+
+<div class="env" id="def-5-1-1">
+<p><span class="label">Definition 5.1.1.</span> Consider a collection of \(n\) elements, which we associate with the set \([n]\).</p>
+<ul>
+<li>A ranking of the elements is encoded by a permutation \(\pi \colon [n] \to [n]\) which encodes “\(i\) is better than \(j\)”, i.e., \(i >_\pi j\) iff \(\pi(i) > \pi(j)\).</li>
+<li>A tournament is an orientation for every edge in a complete graph \(G = ([n], E)\).</li>
+</ul>
+<p>We say the tournament \(G = (V, E)\) encodes the ranking \(\pi\) to mean \((i, j) \in E\) iff \(\pi(i) > \pi(j)\).</p>
+</div>
+
+<p>Note, probing the LLM with a pair of objects \(i, j \in [n]\) corresponds to probing the graph \(G = ([n], E)\), whether \((i, j) \in E\) (in case \(i\) is “better than” \(j\)) or \((j, i) \in E\). The LLM will always produce an answer, and what we are interested is in understanding the underlying ranking \(\pi\) among the elements \([n]\).</p>
+
+<figure class="w5-fig" id="fig-5-1" data-fig="tour">
+  <div class="w5-mount"></div>
+  <figcaption class="w5-caption"><b>Figure 5.1.</b> A real judge’s tournament. We asked gemma3:4b “Which city would you prefer to live in?” for every pair of \(n = 30\) cities, in both presentation orders (on its own it nearly always picks whichever city is listed first, so we combine the log-odds of the two orders). Each answer is an arrow from winner to loser, and all \(\binom{30}{2} = 435\) arrows make up the tournament \(G\). A shaded triangle is a cycle \(i > j > k > i\): no ranking \(\pi\) agrees with all three of its answers. The cities are placed so that each cycle’s three cities sit together. <em>Noisy ranking</em> is a judge that follows a fixed ranking but flips each answer with the chosen probability.</figcaption>
+</figure>
+
+<p><span class="runin">Learning the Ranking.</span>Suppose we had query access to the tournament, where we could query, for any \(i, j\), whether \((i, j)\) or \((j, i)\) is in \(E\). When the tournament \(G\) encodes a ranking \(\pi\), how many queries are necessary and sufficient in order to learn the underlying ranking \(\pi\)? This is a simple “intro to algorithms” question, since the question really corresponds to learning the permutation of a set of \(n\) items from pairwise comparisons—any \(O(n \log n)\) time sorting algorithm gives a permutation \(\pi\), and that’s tight.</p>
+
+<h2 id="sec-5-2"><span class="num">5.2</span>Testing Tournaments for Rankings.</h2>
+
+<p>On the other hand, what if we want to certify that a tournament corresponds to a ranking. We’d need to ask the question: given access to a tournament \(G = ([n], E)\), does it correspond to a ranking—does there exists a consistent \(\pi\)? That’s the question that we will study.</p>
+
+<div class="env" id="def-5-2-1">
+<p><span class="label">Definition 5.2.1.</span> We say an algorithm is a tester for tournaments with accuracy parameter \(\varepsilon \in (0, 1)\) and failure probability \(\delta > 0\) if:</p>
+<ul>
+<li><strong>Completeness</strong>: If \(G = ([n], E)\) is a tournament consistent with a ranking, the algorithm outputs “accept” with probability at least \(1 - \delta\).</li>
+<li><strong>Soundness</strong>: If the algorithm outputs “accept” with probability at least \(\delta\), then \(G = ([n], E)\) is \(\varepsilon\)-close to being consistent with some ranking.</li>
+</ul>
+<p>A query is specified by a pair \((i, j) \in [n]^2\) and answers whether \((i, j) \in E\) or \((j, i) \in E\).</p>
+</div>
+
+<p>In the above definition, \(\varepsilon\)-close corresponds to saying that \(G = ([n], E)\) is almost consistent with a ranking: there exists a true ranking \(\pi \colon [n] \to [n]\) such that the orientations of \(G\) are consistent with \(\pi\) on all but \(\varepsilon\)-fraction of the pairwise comparisons. Mathematically, we have the following expression:</p>
+
+\[ \text{“$G$ is $\varepsilon$-close to a ranking”} \qquad \Longleftrightarrow \qquad \exists \pi \text{ s.t. } \mathop{\mathbf{Pr}}\limits_{\boldsymbol{i}, \boldsymbol{j} \sim [n]} \left[ (\boldsymbol{i}, \boldsymbol{j}) \in E \iff \pi(\boldsymbol{i}) > \pi(\boldsymbol{j}) \right] \geq 1 - \varepsilon. \]
+
+<figure class="w5-fig" id="fig-5-2" data-fig="close">
+  <div class="w5-mount"></div>
+  <figcaption class="w5-caption"><b>Figure 5.2.</b> \(\varepsilon\)-closeness, drawn. The cities are lined up by the best ranking \(\pi\) we found (best on the left), and every answer of \(G\) is an arc from winner to loser. Blue arcs agree with \(\pi\). Red arcs point the other way, and flipping exactly those answers turns \(G\) into a tournament that encodes \(\pi\). The real judge is not a ranking, since it has cycles, but it is \(\varepsilon\)-close to one for a small \(\varepsilon\). Switch to the noisy judge and raise the flips to watch \(\varepsilon\) grow.</figcaption>
+</figure>
+
+<p>Definition 5.2.1 would provide an algorithm which must accept when a consistent ranking exists, and perhaps more surprisingly, must guarantee that there exists a true ranking \(\pi\) that is consistent with almost everything. The key conceptual question is thus whether such algorithm exists, whose query complexity is significantly smaller than the complexity of actually identifying a \(\pi\). In other words:</p>
+
+<blockquote>
+<p>Is it algorithmically easier to identify the existence of an almost ranking \(\pi\) without the required query complexity to learn the underlying ranking \(\pi\)?</p>
+</blockquote>
+
+<p>We will analyze the following natural candidate algorithm:</p>
+
+<ol>
+<li>Repeat the following for \(t\) iterations (where \(t\) is a parameter which we will set and is hopefully as small as possible).</li>
+<li>Sample \(\boldsymbol{i}, \boldsymbol{j}, \boldsymbol{k} \sim [n]\) and check whether \((\boldsymbol{i}, \boldsymbol{j})\), \((\boldsymbol{j}, \boldsymbol{k})\) and \((\boldsymbol{k}, \boldsymbol{i})\) is in \(G\). If you spot a cycle, immediately reject.</li>
+<li>If after \(t\) iterations, no cycle was found, output “accept.”</li>
+</ol>
+
+<p>Note, the above algorithm always satisfies the completeness check: if \(G\) really does correspond to a ranking \(\pi\), then no matter how many times we check, we will never find a “cycle violation.” Thus, we actually satisfy the completeness property with probability 1. On the other hand, we will prove soundness guarantee using the following approach: we will prove that if the algorithm outputs “accept” with probability at least \(\delta\), then \(G\) must have very few “cycle triples” (the reason being that if the number of cycle triples was high, we would have found one). Then, we’ll prove the number of cycle triples was small, there must be a ranking \(\pi\) which is consistent with \((1 - \varepsilon)\)-fraction of pairs.</p>
+
+<div class="env" id="lem-5-2-2">
+<p><span class="label">Lemma 5.2.2.</span> Let \(G = ([n], E)\) be any orientation of the complete graph, and the violating cycles be</p>
+\[ C = \left\{ (i, j, k) \in [n]^3 : (i, j), (j, k), (k, i) \in E \right\}. \]
+<p>Then, if the algorithm outputs “accept” with probability at least \(\delta\), then \(|C| \leq \log(1/\delta)/t \cdot n^3\).</p>
+</div>
+
+<div class="env" id="lem-5-2-3">
+<p><span class="label">Lemma 5.2.3.</span> Let \(G = ([n], E)\) be a tournament. For a ranking \(\pi\), we let the violating pairs to \(\pi\)</p>
+\[ P(\pi) = \left\{ (i, j) \in [n]^2 : (i, j) \text{ inconsistent in } (G, \pi) \right\}. \]
+<p>Then, there exists \(\pi\) such that \(|P(\pi)| \leq O(\sqrt{|C| \cdot n})\) pairs.</p>
+</div>
+
+<p>Putting both lemmas together gives us the desired soundness guarantee, as long as \(t \geq \log(1/\delta)/\varepsilon^2\). In particular, the first lemma let’s us say that any algorithm which accepts has \(\varepsilon^2 n^3\) violating triples, which means that the number of pairs is \(O(\varepsilon n^2)\), and this is equivalent to saying there exists a ranking \(\pi\) such that all but \(O(\varepsilon)\)-fraction of pairs in \(G\) agree with \(\pi\). It remains to prove the lemmas. The first lemma is quite intuitive a short to prove; the second lemma is where the interesting content lives.</p>
+
+<div class="proof" id="proof-5-2-2">
+<p><span class="proof-label">Proof of Lemma 5.2.2.</span> Note that if the algorithm samples \(\boldsymbol{i}, \boldsymbol{j}, \boldsymbol{k} \sim [n]\) in Step 2 where \((\boldsymbol{i}, \boldsymbol{j}, \boldsymbol{k}) \in C\), then the algorithm would find a necessary violation and reject. Therefore, the algorithm accepts with probability at least \(\delta\) iff the \(t\) draws of triples avoid the set \(C\). Since the total number of triples is \(n^3\), we have</p>
+\[ \delta \leq \left( 1 - \frac{|C|}{n^3} \right)^{t} \leq \exp\left( -t \cdot \frac{|C|}{n^3} \right), \]
+<p>so \(\log(1/\delta) \geq t \cdot |C|/n^3\), which implies \(|C| \leq (\log(1/\delta)/t) \cdot n^3\).<span class="qed">□</span></p>
+</div>
+
+<figure class="w5-fig" id="fig-5-3" data-fig="tester">
+  <div class="w5-mount"></div>
+  <figcaption class="w5-caption"><b>Figure 5.3.</b> The tester above, on the judge of Figure 5.1, with \(\varepsilon = \delta = 0.1\). Each step samples three distinct cities, queries their three pairs, and rejects if they form a cycle; a sampled triangle that is not a cycle is drawn in blue. The chart is Lemma 5.2.2 read backwards. After \(t\) triangles with no cycle, any judge whose share of cyclic triangles \(\rho\) is above \(\log(1/\delta)/t\) would have been caught with probability more than \(1 - \delta\), so that region is ruled out. At \(t = \log(1/\delta)/\varepsilon^2 = 231\) only \(\rho \leq \varepsilon^2\) is left, however large \(n\) is. (Our sampler draws three distinct cities and counts a cycle in either direction, so \(\rho\) is the share of the \(\binom{n}{3}\) triangles that are cycles; it plays the role of \(|C|/n^3\) in the lemma.)</figcaption>
+</figure>
+
+<div class="proof" id="proof-5-2-3">
+<p><span class="proof-label bold">Proof of Lemma 5.2.3.</span> We now prove that, if \(G\) is a tournament, and \(|C| \leq k\), there exists an ordering \(\pi\) for which \(\pi\) and \(G\) have at most \(O(\sqrt{nk})\) disagreements. The proof then follows from the setting of \(k\). We proceed by giving an algorithm which runs an “imperfect sorting” algorithm to identify a permutation \(\pi\). The algorithm resembles quicksort and is a recursive algorithm which finds a permutation of a subset of vertices \(W \subset [n]\) (which will shrink throughout the execution of the algorithm).</p>
+</div>
+
+<ul>
+<li><strong>Base Case</strong>: If \(|W| \leq \sqrt{k/n}\) then return an arbitrary permutation \(\pi\).</li>
+<li><strong>Divide</strong>: Find a “pivot” vertex \(v \in W\) satisfying:
+  <ul>
+  <li>There are at least \(|W|/6\) vertices \(u \in W\) such that \((u, v) \in E\), and at least \(|W|/6\) vertices \(u \in W\) such that \((v, u) \in E\).</li>
+  <li>The number of cycle violations in \(W\) which are incident on \(v\) is at most \(\gamma \cdot C(W)/|W|\), where \(C(W)\) is the number of cyclic violations in \(W\).</li>
+  </ul>
+  We divide \(W\) into \(L\), consisting of all vertices \(u \in W\) with \((u, v) \in E\), and \(R\) consisting of all vertices \(u \in W\) with \((v, u) \in E\) (note both \(L\) and \(R\) have size at least \(|W|/6\)).</li>
+<li><strong>Conquer</strong>: We let \(\pi\) denote the permutation which will (i) recurse on \(L\), (ii) adjoin \(v\), and (iii) recurse on \(R\).</li>
+</ul>
+
+<figure class="w5-fig" id="fig-5-4" data-fig="qs">
+  <div class="w5-mount"></div>
+  <figcaption class="w5-caption"><b>Figure 5.4.</b> The algorithm above, run on the judge’s answers inside the graph of Figure 5.1. All cities start as one group \(W\) (the grey lane). Each round, every group picks a pivot \(v\) (orange) meeting both conditions of the Divide step, with the cycle cap \(3\gamma \cdot C(W)/|W|\) of the Markov step below and \(\gamma = 6\); its line splits the group into \(L\), the cities that beat \(v\), which move left, and \(R\), the cities \(v\) beats, which move right. Once two cities are on opposite sides of a pivot, their order in \(\pi\) is fixed. A red arc is a pair that ends up in the wrong order: a pair in \(P(\pi)\). Click one to see the cycle it lies on. Our run recurses all the way down to single cities instead of stopping at the Base Case, and when it lines the cities up, the order is \(\pi\).</figcaption>
+</figure>
+
+<p>We need to argue two things: (i) that such a vertex identified always exists, and (ii) that the number of “disagreements” between the output ordering \(\pi\) and the graph are is bounded. It remains to show that such a vertex exists. We let \(\deg_{\mathrm{in}} \colon W \to \mathbb{N}\) denote the in-degree of a vertex, and \(\deg_{\mathrm{out}} \colon W \to \mathbb{N}\) denote the out-degree of a vertex; let \(C(v, W)\) denote the number of cyclic violations incident on \(v\).</p>
+
+<div class="env" id="claim-5-2-4">
+<p><span class="label">Claim 5.2.4.</span> Let \(G\) be any tournament on vertex set \(W\). There are at least \(|W|/5\) vertices \(v \in W\) such that \(\deg_{\mathrm{in}}(v), \deg_{\mathrm{out}}(v) \geq |W|/6\).</p>
+</div>
+
+<div class="proof" id="proof-5-2-4">
+<p><span class="proof-label">Proof.</span> Divide the vertex set \(W\) into three groups: (\(A\)) the group of vertices \(v \in W\) with \(\deg_{\mathrm{in}}(v) \leq |W|/6\), (\(B\)) the group of vertices \(v \in W\) with \(\deg_{\mathrm{out}}(v) \leq |W|/6\), and the remaining vertices \(C\). Note that, we cannot pick vertices in \(A\) because their in-degree is too small, and we cannot pick \(B\) because their out-degree is small. The claim asks us to show \(C\) is large. Suppose for contradiction that \(C\) is smaller than \(|W|/5\), so assume (without loss of generality, via a symmetric argument) that \(|A| \geq 2|W|/5\).</p>
+<p>Suppose we consider the edges of the <em>sub-tournament</em> \(G[A]\). Then, we have the in-degrees of \(v \in G[A]\) are at most the in-degrees of \(A\) (since we only drop edges), so at most \(|W|/6\), which means that the average in-degree is at most \(|W|/6\). However, the average in-degree of any tournament must be at least \((|A| - 1)/2 \geq |W|/5 - 1\), a contradiction for large \(W\).<span class="qed">□</span></p>
+</div>
+
+<p>Claim 5.2.4 tells us that there are at least \(|W|/5\) vertices with large in and out-degree. We must now show that at least one of these has a small number of incident violating cycles. We will do so by applying Markov’s inequality.</p>
+
+\[ \begin{aligned}
+\mathop{\mathbf{E}}\limits_{\boldsymbol{v} \sim W} \left[ C(\boldsymbol{v}, W) \right] &= \frac{1}{|W|} \sum_{v \in W} C(v, W) = \frac{3 \cdot C(W)}{|W|} \\
+\mathop{\mathbf{Pr}}\limits_{\boldsymbol{v} \sim W} \left[ C(\boldsymbol{v}, W) \geq \frac{3\gamma \cdot C(W)}{|W|} \right] &\leq \frac{1}{\gamma}.
+\end{aligned} \]
+
+<p>If we set \(\gamma > 5\), then there are fewer than \(|W|/5\) vertices which have more than \(3\gamma \cdot C(W)/|W|\) violating triples, and thus at least one of the vertices identified in Claim 5.2.4 has “few” violating triples, and such a desired “pivot” vertex exists. It remains to count the number of pairs \((i, j)\) which violate the ordering produced by the ranking from the algorithm.</p>
+
+<figure class="w5-fig" id="fig-5-5" data-fig="pivot">
+  <div class="w5-mount"></div>
+  <figcaption class="w5-caption"><b>Figure 5.5.</b> Why a pivot always exists. Each dot is a city \(v\) of the group \(W\). Across: how many cities of \(W\) beat it, \(\deg_{\mathrm{in}}(v)\). Up: how many cyclic triangles inside \(W\) it lies on, \(C(v, W)\). The grey bands at the sides hold the cities with fewer than \(|W|/6\) cities on one side, which fail the degree condition of the Divide step; these are the sets \(A\) and \(B\) of the proof of Claim 5.2.4. The red band on top holds the cities on more than \(3\gamma \cdot C(W)/|W|\) cycles; by Markov at most \(|W|/\gamma\) cities can be there (we use \(\gamma = 6\)). Every blue dot is a valid pivot, and the orange one is the pivot the quicksort of Figure 5.4 used: the most balanced valid one. Pick a smaller group from a later round, or the noisy judge, to see the bands matter.</figcaption>
+</figure>
+
+<div class="env" id="claim-5-2-5">
+<p><span class="label">Claim 5.2.5.</span> Let \(\pi\) be the output ranking for the tournament \(G\), and let \(T\) denote the rooted binary produced by the algorithm producing \(\pi\), where we label the nodes \(u \in T\) with the set \(W_u \subset [n]\) and the chosen \(v_u \in W_u\) at that node. Then,</p>
+\[ |P(\pi)| \leq \sum_{u \in T} |C(v_u, W_u)| + (6/5)\sqrt{nk}. \]
+</div>
+
+<div class="proof" id="proof-5-2-5">
+<p><span class="proof-label">Proof.</span> We provide an injection from each pair \((i, j) \in P(\pi)\) into nodes \(u\) and triples involving \(v_u\) if they have a common ancestor in a non-leaf node. Note, the total number of violating pairs in a leaf node can be at most the number of leaf nodes times the square of the size of each node. Since each leaf node has at least \(l = \sqrt{k/n}\,(5/6)\), there must be at most \(n/l\) such nodes, and each has size at most \(\sqrt{k/n}\). Hence, the total number of violating pairs at leaf nodes is at most</p>
+\[ (6/5) \cdot \frac{n^{3/2}}{\sqrt{k}} \cdot \frac{k}{n} \leq (6/5)\sqrt{nk}. \]
+<p>For the remaining violating pairs, the injection proceeds by considering a pair \((i, j) \in P(\pi)\) and finding the node \(u \in T\) which is the least common ancestor of \(i, j\) in \(T\), which means that the node \(v\) had an edge \((i, v)\) and \((v, j)\) or vice-versa. The final ordering was \(\pi(i) &lt; \pi(j)\), so the violation occurs when there is an edge \((j, i)\) creating a violating triple. Note that this is an injection, since violating triples incident on \(v_u\) came from a pair.<span class="qed">□</span></p>
+</div>
+
+<figure class="w5-fig" id="fig-5-6" data-fig="charge">
+  <div class="w5-mount"></div>
+  <figcaption class="w5-caption"><b>Figure 5.6.</b> The injection in the proof of Claim 5.2.5. The cities are in the order \(\pi\) that the quicksort of Figure 5.4 produced, and the red arcs are the pairs \(P(\pi)\) it gets wrong. Step through them. For each wrong pair, the node \(u\) where the pair was separated had one of the two cities in \(L\) and the other in \(R\) of its pivot \(v_u\), so together with \(v_u\) the pair is a cycle through \(v_u\) inside \(W_u\). Different pairs give different cycles, so \(|P(\pi)| \leq \sum_u |C(v_u, W_u)|\). The leaf term is zero here, because the recursion goes down to single cities. In fact the two counts come out equal: a cycle through \(v_u\) always has one city in \(L\) and the other in \(R\), with the one in \(R\) beating the one in \(L\), and that pair is placed in the wrong order.</figcaption>
+</figure>
+
+<p>The guarantees of the algorithm allows us to say:</p>
+
+\[ \sum_{u \in T} |C(v_u, W_u)| \leq 3\gamma \sum_{u \in T} \frac{|C(W_u)|}{|W_u|} = 3\gamma \sum_{(i,j,k) \in C} \sum_{\substack{u \in T \\ i,j,k \in W_u}} \frac{1}{|W_u|}. \]
+
+<p>Furthermore, if we consider a fixed \((i, j, k) \in C\) and we consider the set of nodes \(u \in T\) for which \(i, j, k \in W_u\), then this forms a path from the root to some (internal or leaf) node. Suppose we let \((i, j, k)\) and we let \(u_{ijk}\) denote the deepest node which contains \((i, j, k)\). Then, the above sum can be upper bounded by</p>
+
+\[ 3\gamma \sum_{(i,j,k) \in C} \frac{1}{|W_{u_{ijk}}|} \sum_{\ell = 0}^{\infty} (5/6)^{\ell} \leq 18\gamma \cdot |C| \cdot \sqrt{n/k} \leq 18\gamma \cdot \sqrt{nk}. \]
+
+<p>since we know that if \(u'\) is a node which is \(\ell\) ancestors above \(u_{ijk}\), then since nodes decreased by at least \(5/6\) by each child, then</p>
+
+\[ |W_{u_{ijk}}| \leq (5/6)^{\ell} \cdot |W_{u'}| \qquad \Longrightarrow \qquad \frac{1}{|W_{u_{ijk}}|} \cdot (5/6)^{\ell} \geq \frac{1}{|W_{u'}|}. \]
+
+<p>Putting everything together, we find a permutation \(\pi\) satisfying</p>
+
+\[ |P(\pi)| \leq (18\gamma + 6/5)\sqrt{nk} \leq 100 \cdot \sqrt{nk}. \]
+
+<p style="margin-top: 2.2em;"><span class="runin">Bibliographic Remarks.</span>The result presented here is due to Fox and Sudakov [<a class="cite" href="#ref-1">1</a>] and is referred to as a “cycle removal lemma.” The word removal lemma is historical and refers to the fact there is a process for “removing” all cycles by changing just a few of the orientations of the tournament. The first result of this kind was of Ruzsa and Szemerédi [<a class="cite" href="#ref-2">2</a>] who showed that if a graph had \(o(n^3)\) many triangles, one could remove \(o(n^2)\) edges to remove all triangles—the quantitative dependence on “\(\varepsilon\)” in the “triangle removal lemma” is famously huge (of multiple tower-type dependence). By now, these “removal lemmas” are very well-studied in combinatorics and property testing.</p>
+
+<h2 id="sec-refs">References</h2>
+<ol class="references">
+<li id="ref-1">J. Fox and B. Sudakov. Unavoidable patterns. <em>Journal of Combinatorial Theory, Series A</em> 115 (2008), 1561–1569. <a href="https://arxiv.org/abs/0803.2375">arXiv:0803.2375</a>. The result above is their Lemma 3.3: a tournament on \(n\) vertices with at most \(t\) directed triangles can be made transitive by reversing at most \(27\sqrt{nt}\) edges (equivalently their Lemma 1.3: a tournament \(\varepsilon\)-far from transitive has at least \(c\,\varepsilon^2 n^3\) directed triangles).</li>
+<li id="ref-2">I. Z. Ruzsa and E. Szemerédi. Triple systems with no six points carrying three triangles. In <em>Combinatorics (Proc. Fifth Hungarian Colloq., Keszthely, 1976)</em>, Vol. II, Colloq. Math. Soc. János Bolyai 18, pp. 939–945. North-Holland, 1978.</li>
+</ol>
+
+</main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    }
+    // The figures mount after the notes' maths is set, into the empty .w5-mount placeholders.
+    if (window.W5 && W5.mountAll) W5.mountAll();
+  });
+</script>
+<script src="../assets/js/nav.js" data-week="5" defer></script>
+</body>
+</html>

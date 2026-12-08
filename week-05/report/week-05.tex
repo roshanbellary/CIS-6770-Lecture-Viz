@@ -1,0 +1,97 @@
+\section{Rankings in LLM-as-a-judge (Week 5)}
+\label{sec:week5}
+
+The Week 5 companion starts from the lecture's question: when an LLM judge answers ``is $i$ better than $j$?'' for
+every pair of items, do its answers come from a ranking? The answers form a tournament, and any cycle
+$i > j > k > i$ shows that no ranking fits them all. The notes test for this by sampling a few random triples and
+rejecting on any cycle. What we found hard was seeing why a check that only ever looks at three items can vouch for the
+whole order.
+
+Part of the answer is already in the first figure. In a tournament, every cycle, however long, leads to a cycle of
+length three. If a cycle passes through more than three cities, the answer between its first and third city either
+closes a triangle with the second or skips the second and leaves a shorter cycle, and repeating this always ends at a
+triangle. So a tournament is a ranking exactly when it has no cyclic triangle, and triangles are
+the right thing to sample. Our first figure reveals the tournament one query at a time, shading each cyclic triangle
+red and placing its three cities together; an earlier version drew the answers as a matrix, where the same cycles were
+nearly impossible to spot. The tester also never makes a mistake on a true ranking. A ranking has no cycles to find, so
+a consistent judge is accepted every time, and all of the difficulty sits in soundness.
+
+The second figure runs the tester on the same graph, and its chart reads Lemma 5.2.2 backwards: after $t$ clean
+triangles, any judge whose share of cyclic triangles is above $\ln(1/\delta)/t$ would probably have been caught, so that
+region is ruled out (Figure~\ref{fig:week5-tester}). The bound falls until only judges with at most an
+$\varepsilon^2$ share of cycles remain. The number of samples this takes depends on $\varepsilon$ and $\delta$ but not
+on how many items there are, while learning the ranking itself takes on the order of $n \log n$ comparisons. On a small
+set of cities the tester can even ask more questions than there are pairs. Its advantage only shows as the number of
+items grows, and the chart makes that visible by never mentioning $n$ at all.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.585\linewidth]{figures/fig1-tournament.png}%
+  \hfill
+  \includegraphics[width=0.375\linewidth]{figures/fig2-tester.png}
+  \caption{The judge's answers as a tournament with its cycles shaded (left), and the tester accepting after
+  enough triangles with no cycle (right).}
+  \label{fig:week5-tester}
+\end{figure}
+
+Lemma 5.2.3 supplies the other half: a tournament with few cycles is close to a ranking. The notes prove it with a
+quicksort whose pivot is balanced and lies on few cycles, and we run that quicksort inside the same graph. Each group's
+pivot draws a dashed line, the cities that beat it move left, and the rest move right. At the end the cities line up
+into a ranking $\pi$, and a red arc marks each pair that $\pi$ gets wrong. It helps to remember that the tester never
+runs this quicksort and never sees $\pi$. The algorithm only exists to prove that a good ranking is out there, which is
+why the notes are free to pick pivots using information, such as cycle counts, that a real tester could not afford to
+collect.
+
+Stepping through the wrong pairs shows the step that made the proof click for us. Each wrong pair was split by some
+pivot, with one city on each side, so the pair and that pivot form a cycle (Figure~\ref{fig:week5-quicksort}).
+Different pairs give different cycles, so the wrong pairs cannot outnumber the cycles through the pivots, and each
+pivot's cycle cap turns that count into the $O(\sqrt{n|C|})$ bound. Our run differs from the notes in one useful way:
+it recurses all the way down to single cities instead of stopping at the base case. That removes the leaf term from the
+bound, and it makes the two counts come out exactly equal, because every cycle through a pivot has one city on each
+side of it and that pair always ends up in the wrong order.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.475\linewidth]{figures/fig3-quicksort.png}%
+  \hfill
+  \includegraphics[width=0.495\linewidth]{figures/fig4-charging.png}
+  \caption{The careful-pivot quicksort partway through (left), and a wrong pair of the final ranking with
+  the cycle it forms through its pivot (right).}
+  \label{fig:week5-quicksort}
+\end{figure}
+
+Two more figures fill in what that argument assumes. Lined up in the best order we found, every answer becomes an arc.
+The red arcs are the only answers that would have to be flipped, which is what being $\varepsilon$-close to a ranking
+looks like. The scatter shows why a valid pivot always exists. Each city sits at its in-degree and the number of cycles
+through it. The grey bands hold the unbalanced cities of Claim 5.2.4, and Markov's inequality keeps only a few cities
+above the red cycle cap, so plenty of valid pivots remain (Figure~\ref{fig:week5-support}). The bands matter more in
+the small groups of later rounds, which the figure lets the reader pick one at a time.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.485\linewidth]{figures/fig5-eps-close.png}%
+  \hfill
+  \includegraphics[width=0.485\linewidth]{figures/fig6-pivot.png}
+  \caption{The best ranking found, with the answers it disagrees with in red (left), and which cities of a
+  group are valid pivots (right).}
+  \label{fig:week5-support}
+\end{figure}
+
+The two lemmas also explain why the tester needs a share of cycles as small as $\varepsilon^2$ and not $\varepsilon$.
+The cycle-removal bound loses a square root: a share of cycles around $\varepsilon^2$ is what guarantees only about an
+$\varepsilon$ fraction of wrong pairs. In the other direction, each flipped answer sits on only a small share of the
+triangles, so an $\varepsilon$-close judge has at most a share of cycles on the order of $\varepsilon$, which can still
+be far above $\varepsilon^2$. Such a judge may be rejected, and that is allowed: the tester only promises to accept true
+rankings and to reject judges that are far from one. Every figure
+can switch to a noisy ranking, which follows a fixed order but flips each answer with a chosen probability, to watch
+these quantities move together. Raising the flip rate adds cycles and red arcs at the same time, the tester starts to
+catch a cycle within a handful of triangles, and the quicksort's wrong pairs track the cycles through its pivots.
+
+Taken together, the figures follow the soundness proof from start to finish. The tester only ever sees a few
+triangles, but each clean one rules out judges whose cycles are common. Few cycles in turn leave room for only a few
+wrong pairs in the quicksort's ranking, since every wrong pair is paid for by a cycle through its pivot. Watching both
+steps on one judge's answers is what turned the jump from local to global into something we could follow.
+
+\par\smallskip
+{\small Course Notes, ch.~5. Screenshots from the
+\href{https://github.com/eshansinghal14/CIS-6770-Lecture-Viz/tree/main/week-05}{Week 5 companion}.}

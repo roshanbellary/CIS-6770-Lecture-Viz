@@ -1,0 +1,76 @@
+% Week 8 section body. Input from main.tex, or paste into the group document.
+% Needs \usepackage{float,graphicx}. Each figure sits directly above the text that discusses it.
+\section{Testing monotonicity (Week 8)}
+\label{sec:mono}
+
+The Week 8 companion asks whether a model that screens job applicants ever penalizes someone for being more
+qualified. An applicant is a list of $n$ yes/no qualifications, and the model answers Yes or No to hiring
+them. The model is \emph{monotone} if adding a qualification never turns a Yes into a No. The lecture's edge
+tester picks a random applicant and a random qualification, asks the model with and without it, and rejects
+if the answer goes from Yes to No. We call that a violated edge. The proof shows that a model far from
+monotone must have many of them. To show them in a real model, we asked gemma3:4b about all $2^{11}=2048$
+applicants built from the course's eleven hiring qualifications.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.27\textwidth]{figs/hasse0.png}\hfill
+  \includegraphics[width=0.27\textwidth]{figs/hasse1.png}\hfill
+  \includegraphics[width=0.27\textwidth]{figs/hasse2.png}
+  \caption{The cube figure set to a monotone function (left), one violation (middle), and the anti-dictator,
+  which hires exactly the applicants without the first qualification (right).}
+  \label{fig:cube}
+\end{figure}
+
+Figure~\ref{fig:cube} starts with three qualifications, where all eight applicants fit in one drawing. Blue
+means hired, cream means rejected, and each step up adds a qualification. In a monotone function, everything
+above a blue point is blue. Red edges are violations. The anti-dictator is as far from monotone as a function
+can be, yet its red edges all run in one direction. With $n$ qualifications that is only $1/n$ of the edges,
+so the tester needs on the order of $n$ samples to find one.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=3.75cm]{figs/threads_gemma.png}\hfill
+  \includegraphics[height=3.75cm]{figs/threads_mono.png}
+  \caption{3000 random threads through gemma's answers, with one read out step by step (left), and the same
+  threads after repairing gemma into a monotone function (right).}
+  \label{fig:threads}
+\end{figure}
+
+With eleven qualifications the cube has 11,264 edges, too many to draw, so Figure~\ref{fig:threads} draws
+paths through it. Each thread starts with no qualifications at the bottom and adds all eleven in a random
+order. In a monotone model, a thread that turns blue stays blue. About 10\% of gemma's threads turn back, and
+red marks show where. A plot of averages would hide this, because gemma's average hiring rate climbs steadily
+from 0 to 1. Hovering over a thread lists its steps. The one shown is hired with four qualifications, then
+rejected when team-lead experience is added.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/pair.png}
+  \caption{One violated edge, shown as the two prompts gemma was given.}
+  \label{fig:pair}
+\end{figure}
+
+Figure~\ref{fig:pair} shows a violation as the model reads it. The prompts differ in one underlined clause, and
+adding the referral takes the probability of Yes from 1.000 to 0.002. This is all the tester needs to reject,
+and a reader can follow it without the theory. When we removed the sentence about a strong applicant pool,
+referral violations fell from 62 to 5, while those for team lead and certifications barely changed.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.47\textwidth]{figs/strips0.png}\hfill
+  \includegraphics[width=0.47\textwidth]{figs/strips3.png}
+  \caption{Gemma's 200 violated edges by qualification, before sorting (left) and after sorting three (right).}
+  \label{fig:strips}
+\end{figure}
+
+Figure~\ref{fig:strips} turns a step of the proof into something the reader can run. The sharpest analysis of
+the edge tester repairs the function one qualification at a time, swapping the two answers on every violated
+edge. It works because fixing one qualification never adds violations to another. In the figure, each tick is
+one of gemma's violated edges, and each button press sorts one qualification and empties its strip. The reader
+can watch the other strips for any that grow, and none do. Certifications and team lead even lose a tick each
+before their turn. Once every strip is empty, the result is the monotone function on the right of
+Figure~\ref{fig:threads}.
+
+Having all of gemma's answers also lets us compare the guarantees with what happens. To reject gemma with
+probability 0.9, the proof in the notes asks for 60,596 queries and the sorting analysis asks for 920. The
+tester actually needs 258. These numbers are for one small model and one prompt template.

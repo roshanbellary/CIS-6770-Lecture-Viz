@@ -1,0 +1,275 @@
+/* Lecture 6 — the figure style.
+ *
+ * Look: Math-To-Manim's conventions (one colour per concept, soft halo strokes, a single
+ * caption line at the bottom) on a warm paper ground with ink text. Note the variable
+ * names: --ivory is the foreground ink and --ink is the paper ground.
+ * Behaviour and chrome: Goodfire's research figures (title + subtitle, segmented
+ * toggles, a fixed readout that fills in on hover, italic caption underneath).
+ *
+ * Everything is namespaced .l6-* so it cannot touch the notes' own typography.
+ */
+
+.l6-fig {
+  --ink: #fbf9f4;
+  --ivory: #1f1c17;
+  --fog: #5f5a50;
+  --muted: #8a8478;
+  --line: #e4dfd3;
+  --line-hi: #cfc9bb;
+  --panel: #ffffff;
+  --coral: #c0392f;
+  --ember: #b3282d;
+  --sky: #2389c9;
+  --olive: #2f9e5b;
+  --lav: #7d3fc0;
+  --teal: #d6589f;
+  --gold: #c08a00;
+  --gold-ink: #8a6200;      /* gold dark enough to read as text on paper */
+
+  --sans: "Poppins", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --serif: "Lora", "Iowan Old Style", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* The notes supply the outer width and viewport gutters. */
+  margin: 52px 0 56px;
+  padding: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  font-style: normal;
+  text-align: left;
+  hyphens: manual;
+}
+.l6-fig *, .l6-fig *::before, .l6-fig *::after { box-sizing: border-box; }
+
+/* ---------- the stage ---------- */
+
+.l6-stage {
+  position: relative;
+  color: var(--ivory);
+  background: var(--ink);
+  border: 1px solid var(--editorial-rule);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.l6-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 22px 26px 14px;
+}
+.l6-headtext { flex: 1 1 320px; min-width: 0; }
+.l6-kicker {
+  margin: 0 0 9px;
+  font-family: var(--editorial-font);
+  font-size: 12px;
+  color: var(--editorial-muted);
+}
+.l6-title {
+  margin: 0;
+  font-family: var(--editorial-font);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--ivory);
+  text-align: left;
+}
+.l6-sub {
+  margin: 5px 0 0;
+  max-width: 62ch;
+  font-family: var(--editorial-font);
+  font-size: 13.5px;
+  color: var(--fog);
+  text-align: left;
+}
+.l6-controls {
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.l6-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 4px 26px 18px;
+}
+.l6-body.has-side { grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); gap: 22px; }
+.l6-main { min-width: 0; position: relative; }
+.l6-side { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.l6-main svg, .l6-side svg { display: block; width: 100%; height: auto; overflow: visible; }
+.l6-main canvas, .l6-side canvas { display: block; max-width: 100%; }
+
+/* the single caption line at the bottom of the stage: fills in on hover */
+.l6-readout {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 10px 26px;
+  border-top: 1px solid var(--line);
+  background: rgba(31, 28, 23, 0.03);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ivory);
+}
+.l6-readout .l6-hint {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.l6-readout b, .l6-readout strong { font-weight: 600; font-style: normal; font-family: var(--sans); font-size: 0.9em; }
+.l6-readout .katex { font-size: 1.02em; font-style: normal; }
+
+/* the caption under the stage sits on the page, like a paper figure caption */
+.l6-caption {
+  margin: 16px auto 0;
+  max-width: var(--editorial-col);
+  font-family: var(--editorial-font);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--editorial-muted);
+  text-align: left;
+}
+.l6-caption b { font-style: normal; font-weight: 600; color: var(--editorial-ink); margin-right: 0.35em; }
+.l6-caption .katex { font-size: 1em; }
+
+/* ---------- controls ---------- */
+
+.l6-seg {
+  display: inline-flex;
+  flex-wrap: wrap;            /* a four-way toggle wraps on a phone instead of being clipped */
+  max-width: 100%;
+  border: 1px solid var(--line-hi);
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(251, 249, 244, 0.6);
+}
+.l6-seg button {
+  appearance: none;
+  border: 0;
+  border-left: 1px solid var(--line-hi);
+  background: transparent;
+  color: var(--fog);
+  font: 500 12.5px/1 var(--sans);
+  padding: 8px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.l6-seg button:first-child { border-left: 0; }
+.l6-seg button { flex: 1 1 auto; justify-content: center; box-shadow: 0 -1px 0 var(--line-hi); }
+.l6-seg button:hover { color: var(--ivory); }
+.l6-seg button[aria-pressed="true"] { background: var(--ivory); color: var(--ink); }
+.l6-seg .l6-sw { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+.l6-btn {
+  appearance: none;
+  border: 1px solid rgba(192, 138, 0, 0.55);
+  background: rgba(192, 138, 0, 0.07);
+  color: var(--ivory);
+  font: 500 12.5px/1 var(--sans);
+  padding: 8px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.l6-btn:hover { background: rgba(192, 138, 0, 0.16); border-color: var(--gold); }
+.l6-btn.is-quiet { border-color: var(--line-hi); background: transparent; color: var(--fog); }
+.l6-btn.is-quiet:hover { color: var(--ivory); border-color: var(--fog); }
+.l6-btn:disabled { opacity: 0.4; cursor: default; }
+
+.l6-seg button:focus-visible, .l6-btn:focus-visible, .l6-slider input:focus-visible, .l6-fig [tabindex]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.l6-slider { display: inline-flex; align-items: center; gap: 10px; font: 400 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.l6-slider output { min-width: 3.2ch; color: var(--ivory); font: 500 13px/1 var(--sans); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.l6-slider .katex { text-transform: none; letter-spacing: 0; font-size: 1.25em; color: var(--fog); }
+.l6-slider input[type="range"] { appearance: none; -webkit-appearance: none; width: 150px; height: 18px; background: transparent; margin: 0; cursor: pointer; }
+.l6-slider input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: var(--line-hi); border-radius: 3px; }
+.l6-slider input[type="range"]::-moz-range-track { height: 3px; background: var(--line-hi); border-radius: 3px; }
+.l6-slider input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: var(--ivory); border: 0; box-shadow: 0 0 0 4px rgba(192, 138, 0, 0.28); }
+.l6-slider input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ivory); border: 0; box-shadow: 0 0 0 4px rgba(192, 138, 0, 0.28); }
+
+/* ---------- small building blocks used inside stages ---------- */
+
+.l6-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+/* a "formula card": white plate, thin gold border */
+.l6-card {
+  border: 1px solid rgba(192, 138, 0, 0.34);
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 11px;
+  padding: 12px 14px;
+}
+.l6-card.is-plain { border-color: var(--line); }
+.l6-card p.l6-label { margin-bottom: 7px; font-size: 10.5px; color: var(--muted); }
+.l6-card p { margin: 0; font-size: 13.5px; color: var(--fog); text-align: left; }
+.l6-card p + p { margin-top: 6px; }
+.l6-card b { color: var(--ivory); font-weight: 600; }
+.l6-card .katex { color: var(--ivory); font-size: 1.05em; }
+
+/* legend rows and stat tiles */
+.l6-legend { display: flex; flex-wrap: wrap; gap: 7px 16px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--fog); }
+.l6-legend li { display: inline-flex; align-items: center; gap: 7px; margin: 0; text-align: left; }
+.l6-legend .l6-sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.l6-legend .l6-sw.is-sq { border-radius: 2px; }
+.l6-legend .l6-sw.is-ring { background: transparent !important; border: 2px solid currentColor; }
+.l6-legend b { color: var(--ivory); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.l6-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.l6-stat { border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px 8px; background: rgba(255, 255, 255, 0.7); }
+.l6-stat .l6-label { font-size: 9.5px; }
+.l6-stat .l6-num { display: block; margin-top: 5px; font: 600 20px/1.1 var(--sans); color: var(--ivory); font-variant-numeric: tabular-nums; }
+.l6-stat .l6-num small { font: 400 11.5px/1 var(--sans); color: var(--muted); margin-left: 3px; }
+
+/* SVG text */
+/* :not([fill]) — a CSS rule would otherwise override the fill="" attribute the kit sets on labels */
+.l6-fig svg text { font-family: var(--sans); }
+.l6-fig svg text:not([fill]) { fill: var(--ivory); }
+.l6-fig svg text.is-mono { font-family: var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
+.l6-fig svg text.is-mono:not([fill]) { fill: var(--muted); }
+.l6-fig svg text.is-math { font-family: "KaTeX_Math", "Latin Modern Math", "Times New Roman", serif; font-style: italic; }
+.l6-fig svg text.is-fog:not([fill]) { fill: var(--fog); }
+.l6-fig svg .is-hit { cursor: pointer; }
+
+.l6-tr { transition: opacity 0.18s ease, fill 0.18s ease, stroke 0.18s ease, fill-opacity 0.18s ease, stroke-opacity 0.18s ease; }
+@media (prefers-reduced-motion: reduce) { .l6-tr { transition: none; } }
+
+.l6-fallback { padding: 30px 26px; color: var(--fog); font-size: 13.5px; }
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 820px) {
+  .l6-body.has-side { grid-template-columns: minmax(0, 1fr); }
+  .l6-head { padding: 18px 16px 12px; }
+  .l6-body { padding: 4px 16px 16px; }
+  .l6-readout { padding: 10px 16px; font-size: 14px; }
+  .l6-title { font-size: 18px; }
+  .l6-seg button { padding: 8px 10px; }
+  .l6-slider input[type="range"] { width: 120px; }
+}
+
+/* ---------- gold as text ----------
+ * Gold fills (#c08a00) are fine as marks, but too pale to read as small text on paper.
+ * Wherever a figure colours TEXT gold, darken it to --gold-ink. (A CSS rule outranks the
+ * fill="" attribute, which is what makes this one rule enough for SVG labels.) */
+.l6-fig svg text[fill="#c08a00"], .l6-fig svg tspan[fill="#c08a00"] { fill: var(--gold-ink); }
+.l6-fig svg text[style*="#c08a00"] { fill: var(--gold-ink) !important; }
+.l6-fig [style^="color:#c08a00"], .l6-fig [style*=";color:#c08a00"], .l6-fig [style^="color: #c08a00"] { color: var(--gold-ink) !important; }

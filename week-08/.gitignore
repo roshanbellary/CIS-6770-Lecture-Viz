@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.DS_Store
+slides/*.aux
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/*.vrb

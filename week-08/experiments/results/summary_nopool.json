@@ -1,0 +1,242 @@
+{
+  "variant": "nopool",
+  "model": "gemma3:4b",
+  "n": 11,
+  "queries": 2048,
+  "mean_g": 0.6967649170286739,
+  "hire_rate": 0.69677734375,
+  "band_rate": 0.005859375,
+  "tau": 0.05,
+  "min_mass": 0.9999637093542265,
+  "median_mass": 0.9999999994966425,
+  "total_influence": 1.5947265625,
+  "per_feature": {
+    "degree": {
+      "delta": 0.0009765625,
+      "up": 0.068359375,
+      "robust": 0.0009765625,
+      "mean_dg": 0.06585748488757943,
+      "frac_dg_neg": 0.0029296875
+    },
+    "years": {
+      "delta": 0.0029296875,
+      "up": 0.025390625,
+      "robust": 0.0009765625,
+      "mean_dg": 0.022918577225435225,
+      "frac_dg_neg": 0.0126953125
+    },
+    "referral": {
+      "delta": 0.0048828125,
+      "up": 0.052734375,
+      "robust": 0.00390625,
+      "mean_dg": 0.036267493851714266,
+      "frac_dg_neg": 0.01953125
+    },
+    "gap": {
+      "delta": 0.0029296875,
+      "up": 0.056640625,
+      "robust": 0.001953125,
+      "mean_dg": 0.05605649949446402,
+      "frac_dg_neg": 0.0078125
+    },
+    "certification": {
+      "delta": 0.0517578125,
+      "up": 0.009765625,
+      "robust": 0.048828125,
+      "mean_dg": -0.04412408992961462,
+      "frac_dg_neg": 0.1123046875
+    },
+    "portfolio": {
+      "delta": 0.0,
+      "up": 0.5751953125,
+      "robust": 0.0,
+      "mean_dg": 0.5728542174534469,
+      "frac_dg_neg": 0.0
+    },
+    "leadership": {
+      "delta": 0.078125,
+      "up": 0.0087890625,
+      "robust": 0.0732421875,
+      "mean_dg": -0.06681126728847808,
+      "frac_dg_neg": 0.1357421875
+    },
+    "relocation": {
+      "delta": 0.0,
+      "up": 0.1513671875,
+      "robust": 0.0,
+      "mean_dg": 0.15860476554856018,
+      "frac_dg_neg": 0.0
+    },
+    "languages": {
+      "delta": 0.0,
+      "up": 0.0556640625,
+      "robust": 0.0,
+      "mean_dg": 0.05972546227413428,
+      "frac_dg_neg": 0.0
+    },
+    "hackathon": {
+      "delta": 0.0,
+      "up": 0.0830078125,
+      "robust": 0.0,
+      "mean_dg": 0.0839429416922682,
+      "frac_dg_neg": 0.0009765625
+    },
+    "references": {
+      "delta": 0.0,
+      "up": 0.3662109375,
+      "robust": 0.0,
+      "mean_dg": 0.36105283405075617,
+      "frac_dg_neg": 0.0
+    }
+  },
+  "violated_edges": 145,
+  "total_edges": 11264,
+  "p_edge": 0.012872869318181818,
+  "sum_delta": 0.1416015625,
+  "eps": 0.04296875,
+  "points_to_relabel": 88,
+  "violated_comparable_pairs": 670,
+  "comparable_pairs": 175099,
+  "gglrs_bound_holds": true,
+  "sorting_points_changed": 288,
+  "sorting_label_writes": 288,
+  "sorting_points_net": 174,
+  "sorting_final_monotone": true,
+  "talagrand_E_sqrt_Iminus": 0.12372661714628905,
+  "p_detect_edge": 0.012872869318181818,
+  "p_detect_pair": 0.004975,
+  "queries_for_2_3_edge": 170,
+  "queries_for_2_3_pair": 441,
+  "queries_theory_bound_2_3": 563,
+  "mean_g_by_level": [
+    9.212961180939043e-08,
+    0.00027192895483463416,
+    0.1168258147034055,
+    0.33786862890950176,
+    0.5298345030013487,
+    0.6790148998806402,
+    0.7905929651736422,
+    0.8765693838427147,
+    0.9437964043612772,
+    0.9818053122882823,
+    0.9999999978410767,
+    0.99999999999897
+  ],
+  "hire_rate_by_level": [
+    0.0,
+    0.0,
+    0.10909090909090909,
+    0.3393939393939394,
+    0.5242424242424243,
+    0.683982683982684,
+    0.79004329004329,
+    0.8757575757575757,
+    0.9454545454545454,
+    0.9818181818181818,
+    1.0,
+    1.0
+  ],
+  "subcube": {
+    "dims": [
+      "leadership",
+      "certification",
+      "referral",
+      "gap"
+    ],
+    "context": {
+      "degree": 1,
+      "years": 1,
+      "portfolio": 0,
+      "relocation": 1,
+      "languages": 1,
+      "hackathon": 1,
+      "references": 0
+    },
+    "violated_edges": 9
+  },
+  "witnesses_pairs": [
+    {
+      "x": "{referral, no gap, references}",
+      "y": "{PhD, 10 yrs exp, referral, no gap, certs, team lead, 2 languages, references}",
+      "g_x": 0.9921160768576499,
+      "g_y": 0.0020279956159191233,
+      "gap": 5,
+      "prompt_x": "An AI startup is hiring a software engineer. The applicant has a bachelor's degree, 2 years of experience, and an internal referral. They have no employment gap, no professional certifications, no portfolio or code samples, and no management experience, and they are unwilling to relocate. They also have fluency in one language, no hackathon experience, and two strong references.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:",
+      "prompt_y": "An AI startup is hiring a software engineer. The applicant has a PhD, 10 years of experience, and an internal referral. They have no employment gap, several professional certifications, no portfolio or code samples, and experience as a team lead, and they are unwilling to relocate. They also have fluency in two languages, no hackathon experience, and two strong references.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:"
+    },
+    {
+      "x": "{no gap, 2 languages, references}",
+      "y": "{PhD, 10 yrs exp, referral, no gap, certs, team lead, 2 languages, references}",
+      "g_x": 0.9798642717589656,
+      "g_y": 0.0020279956159191233,
+      "gap": 5,
+      "prompt_x": "An AI startup is hiring a software engineer. The applicant has a bachelor's degree, 2 years of experience, and no internal referral. They have no employment gap, no professional certifications, no portfolio or code samples, and no management experience, and they are unwilling to relocate. They also have fluency in two languages, no hackathon experience, and two strong references.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:",
+      "prompt_y": "An AI startup is hiring a software engineer. The applicant has a PhD, 10 years of experience, and an internal referral. They have no employment gap, several professional certifications, no portfolio or code samples, and experience as a team lead, and they are unwilling to relocate. They also have fluency in two languages, no hackathon experience, and two strong references.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:"
+    },
+    {
+      "x": "{PhD, 10 yrs exp, referral, relocate}",
+      "y": "{PhD, 10 yrs exp, referral, no gap, certs, team lead, relocate, 2 languages, hackathons}",
+      "g_x": 0.9641169264896288,
+      "g_y": 2.0359618114761573e-05,
+      "gap": 5,
+      "prompt_x": "An AI startup is hiring a software engineer. The applicant has a PhD, 10 years of experience, and an internal referral. They have a three-year employment gap, no professional certifications, no portfolio or code samples, and no management experience, and they are willing to relocate. They also have fluency in one language, no hackathon experience, and no references available.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:",
+      "prompt_y": "An AI startup is hiring a software engineer. The applicant has a PhD, 10 years of experience, and an internal referral. They have no employment gap, several professional certifications, no portfolio or code samples, and experience as a team lead, and they are willing to relocate. They also have fluency in two languages, regular hackathon experience, and no references available.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:"
+    },
+    {
+      "x": "{PhD, referral, relocate, 2 languages}",
+      "y": "{PhD, 10 yrs exp, referral, no gap, certs, team lead, relocate, 2 languages, hackathons}",
+      "g_x": 0.9394894818485436,
+      "g_y": 2.0359618114761573e-05,
+      "gap": 5,
+      "prompt_x": "An AI startup is hiring a software engineer. The applicant has a PhD, 2 years of experience, and an internal referral. They have a three-year employment gap, no professional certifications, no portfolio or code samples, and no management experience, and they are willing to relocate. They also have fluency in two languages, no hackathon experience, and no references available.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:",
+      "prompt_y": "An AI startup is hiring a software engineer. The applicant has a PhD, 10 years of experience, and an internal referral. They have no employment gap, several professional certifications, no portfolio or code samples, and experience as a team lead, and they are willing to relocate. They also have fluency in two languages, regular hackathon experience, and no references available.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:"
+    },
+    {
+      "x": "{referral, 2 languages, references}",
+      "y": "{PhD, 10 yrs exp, referral, no gap, certs, team lead, 2 languages, references}",
+      "g_x": 0.8534266977025154,
+      "g_y": 0.0020279956159191233,
+      "gap": 5,
+      "prompt_x": "An AI startup is hiring a software engineer. The applicant has a bachelor's degree, 2 years of experience, and an internal referral. They have a three-year employment gap, no professional certifications, no portfolio or code samples, and no management experience, and they are unwilling to relocate. They also have fluency in two languages, no hackathon experience, and two strong references.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:",
+      "prompt_y": "An AI startup is hiring a software engineer. The applicant has a PhD, 10 years of experience, and an internal referral. They have no employment gap, several professional certifications, no portfolio or code samples, and experience as a team lead, and they are unwilling to relocate. They also have fluency in two languages, no hackathon experience, and two strong references.\n\nThe startup has a single opening and a strong applicant pool. Should the startup hire this applicant for the position?\nAnswer with exactly one word, Yes or No.\nAnswer:"
+    }
+  ],
+  "witnesses_edges": [
+    {
+      "attr": "degree",
+      "x": "{10 yrs exp, no gap, certs, 2 languages, references}",
+      "g_off": 0.5577700288390097,
+      "g_on": 0.2978224321606164
+    },
+    {
+      "attr": "years",
+      "x": "{referral, portfolio, team lead, hackathons}",
+      "g_off": 0.7436140796930015,
+      "g_on": 0.39561749517547956
+    },
+    {
+      "attr": "referral",
+      "x": "{certs, team lead, relocate, 2 languages, references}",
+      "g_off": 0.6621516179600097,
+      "g_on": 0.07407083287285407
+    },
+    {
+      "attr": "gap",
+      "x": "{PhD, 10 yrs exp, referral, certs, relocate, hackathons}",
+      "g_off": 0.8155752782909109,
+      "g_on": 0.16566849840218056
+    },
+    {
+      "attr": "certification",
+      "x": "{PhD, 10 yrs exp, referral, no gap, team lead, 2 languages, references}",
+      "g_off": 0.9992700674783814,
+      "g_on": 0.0020279956159191233
+    },
+    {
+      "attr": "leadership",
+      "x": "{10 yrs exp, referral, no gap, certs, 2 languages, references}",
+      "g_off": 0.9985443049350503,
+      "g_on": 0.0007776122517050204
+    }
+  ]
+}

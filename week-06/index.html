@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6: Testing for Equivalence Relations</title>
+
+<!-- KaTeX typesets the equations. -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@1,400;1,500&family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/css/editorial.css">
+<link rel="stylesheet" href="viz/stage.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script defer src="viz/model.js"></script>
+<script defer src="viz/kit.js"></script>
+<script defer src="viz/fig1.js"></script>
+<script defer src="viz/fig2.js"></script>
+<script defer src="viz/fig3.js"></script>
+<script defer src="viz/fig4.js"></script>
+<script defer src="viz/fig5.js"></script>
+<script defer src="viz/fig6.js"></script>
+<script defer src="viz/fig7.js"></script>
+<script defer src="viz/fig8.js"></script>
+<script defer src="viz/fig9.js"></script>
+
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  .notes {
+    max-width: calc(var(--editorial-wide) + 2 * var(--editorial-gutter));
+    margin: 0 auto;
+    padding: 5.5rem var(--editorial-gutter) 7rem;
+    color: var(--editorial-ink);
+    font: var(--latex-size, 19px)/1.5 "KaTeX_Main", var(--latex-font, Georgia, serif);
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+  .notes > :not(:where([data-fig], .l6-fig)) {
+    max-width: var(--latex-measure, 43.5rem);
+    margin-inline: auto;
+    color: var(--latex-ink, #111);
+  }
+  .notes p:not(:where(.l6-fig *)) { margin-block: 0 1.15em; text-align: justify; hyphens: manual; }
+  .katex:not(.l6-fig *) { font-size: 1em; }
+  .katex-display:not(.l6-fig *) { margin-block: 1.1em; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+  /* Headings and prose follow the original LaTeX book layout. */
+  .notes > .chapter-heading { margin-bottom: 3.6rem; }
+  .chapter-label { font-size: 1.95em; font-weight: 700; margin: 0 0 1.6rem; line-height: 1.2; }
+  .chapter-heading h1 { font-size: 2.45em; font-weight: 700; line-height: 1.18; margin: 0; }
+  .notes > h2, .notes > h3 { font-weight: 700; line-height: 1.25; scroll-margin-top: 24px; }
+  .notes > h2 { font-size: 1.42em; margin-block: 2.6rem 1.25rem; }
+  .notes > h3 { font-size: 1.16em; margin-block: 2.1rem 1.05rem; }
+  .notes > :is(h2, h3) .num { margin-right: 0.85em; }
+
+  .notes > blockquote {
+    max-width: calc(min(100%, var(--latex-measure, 43.5rem)) - 5.2em);
+    margin-block: 1.5em;
+    padding: 0;
+  }
+  .notes > blockquote p { margin: 0; }
+
+  .notes :is(ul, ol):not(.l6-fig *) { margin-block: 1.1em 1.25em; padding-left: 2.6em; }
+  .notes li:not(.l6-fig *) { margin-block: 0.6em; text-align: justify; }
+  ol.roman { list-style: lower-roman; }
+  ol.roman li::marker { font-style: normal; }
+
+  /* Theorem-like environments: bold label, italic body */
+  .env { margin-block: 1.15em; }
+  .env > p, .env li { font-style: italic; }
+  .env .label { font-weight: 700; font-style: normal; }
+  .env .name { font-style: normal; }
+  .env > p:last-child { margin-bottom: 0; }
+  .env strong { font-style: normal; }
+
+  .proof { margin-block: 1.5em 1.6em; }
+  .proof .proof-label { font-style: italic; }
+  .proof p:last-child { margin-bottom: 0; }
+  .qed { float: right; margin-left: 1em; font-style: normal; }
+  .qed-eq { display: flex; align-items: baseline; }
+  .qed-eq > span:first-child { flex: 1; }
+
+  .cite-missing { font-weight: 700; }
+  .runin { font-weight: 700; margin-right: 0.9em; }
+
+  .footnotes { margin-top: 2.2rem; font-size: 0.82em; }
+  .footnotes::before { content: ""; display: block; width: 40%; border-top: 1px solid currentColor; margin-bottom: 0.5em; }
+  .notes .footnotes p { margin: 0; padding-left: 1.4em; }
+  .footnotes sup, sup.fn { font-size: 0.72em; line-height: 0; }
+  sup.fn a, .footnotes a { color: inherit; text-underline-offset: 2px; }
+  [id^="fn"], .notes :is(p, div)[id] { scroll-margin-top: 24px; }
+
+  @media (max-width: 600px) {
+    .notes { font-size: 17px; padding-top: 3rem; }
+    .notes > blockquote { max-width: calc(100% - 2.4em); margin-block: 1.3em; }
+    .notes :is(ul, ol):not(.l6-fig *) { padding-left: 1.6em; }
+    .notes :is(p, li):not(.l6-fig *) { text-align: left; }
+  }
+</style>
+</head>
+<body class="editorial-page">
+<main class="notes">
+
+<header class="chapter-heading">
+  <div class="chapter-label">Chapter 6</div>
+  <h1>Week 6: Testing for Equivalence Relations</h1>
+</header>
+
+<p id="p-intro-1">The following method called measuring “semantic entropy” seems to be among the successful methods for detecting whether a model is hallucinating (see [<span class="cite-missing">?</span>]).</p>
+
+<blockquote id="p-intro-quote">
+<p>When we ask the LLM a question, instead of producing a single answer, consider producing \(n\) answers. Since the LLM is non-deterministic, each of the \(n\) responses can be different. So, we <em>cluster</em> the \(n\) responses into groups, and we see what the entropy of the group sizes is. If the entropy is high, it may be a sign of a hallucination!</p>
+</blockquote>
+
+<p id="p-intro-2">What allows the mechanism to work is the underlying clustering oracle; given two possible answers \(i\) and \(j\), are they the same. How do we determine whether two potential answers are equivalent? Well, we will ask an LLM: the LLM is given the question and the two answers and it determines whether the two answers are equivalent or not. However, if we will use an LLM in order to cluster the \(n\) answers according to their <em>equivalence</em> relation, it better be the case that</p>
+
+\[ \text{if } i \equiv j, \text{ and } j \equiv k, \text{ then } i \equiv k. \]
+
+<p id="p-intro-3">Otherwise, the LLM which evaluates the pairwise comparisons among the \(n\) answers is not an equivalence relation.</p>
+
+<h2 id="sec-6-1"><span class="num">6.1</span>Induced \(P_3\)-Freeness</h2>
+
+<p id="p-61-1">We will phrase the above problem in the model of graph property testing for the <em>dense graph model</em> of [<span class="cite-missing">?</span>]. In the dense graph model, the input to the problem is a large graph on a set of vertices and for which we allow the algorithm access to the entries of the adjacency matrix of the graph.</p>
+
+<div class="env" id="def-6-1-1">
+<p><span class="label">Definition 6.1.1</span> <span class="name">(Adjacency Matrix Model)</span><span class="label">.</span> For \(n \in \mathbb{N}\), we consider a graph \(G = ([n], E)\) and the adjacency matrix of the graph \(A\) is the \(n \times n\) matrix where \(A_{ij} = 1\) if \((i,j) \in E\) and \(0\) otherwise.</p>
+</div>
+
+<p id="p-61-2">For a collection of \(n\) answers, we can consider the (implicit) graph \(G = ([n], E)\) where presence of edges corresponds to whether the LLM would declare the two answers equivalent. Then, the key property we’d like to check is that whenever \((i,j) \in E\) and \((j,k) \in E\), that \((i,k) \in E\). In the language of graphs, if we have a path \(i \leftrightarrow j \leftrightarrow k\) (which we call \(P_3\), the path of length 3), then we must also have the edge \(i \leftrightarrow k\).</p>
+
+<div class="env" id="claim-6-1-2">
+<p><span class="label">Claim 6.1.2.</span> The following are all equivalent:</p>
+<ul>
+<li>\(G = ([n], E)\) encodes an equivalence relation, i.e., is a union of vertex-disjoint cliques.</li>
+<li>The graph \(P_3\) is never an induced subgraph of \(G\).</li>
+</ul>
+</div>
+
+<p id="p-61-3">The first two conditions give two sides of the same coin, but their different definitions are useful from different perspectives. Thinking of a graph \(G\) as an equivalence relation gives a global view of the graph and naturally associates the vertex-disjoint cliques into the clusters we aim to find. On the other hand, the second equivalent condition—absence of any induced \(P_3\) graph—seems less useful as global structure, but provides a clear mechanism to <em>certify</em> \(G = ([n], E)\) is not equivalence relation: any single induced \(P_3\)-copy is a “violation” to the equivalence relation.</p>
+
+<div data-fig="fig1"></div>
+
+<h2 id="sec-6-2"><span class="num">6.2</span>Learning Equivalence Relations</h2>
+
+<p id="p-62-1">Given a graph \(G = ([n], E)\) which is an equivalence relation, learning the clusters is very simple: any algorithm which finds connected components works. Actually, the following “Pivot” algorithm is very well studied for the problem of <em>correlation clustering</em> which is a “noisy version” of clustering a graph into a vertex-disjoint union of cliques. The “Pivot” algorithm of [<span class="cite-missing">?</span>] proceeds by maintaining a set of vertices \(\mathbf{V}\), which is originally all of \([n]\):</p>
+
+<ul id="list-pivot">
+<li>Sample a vertex \(\boldsymbol{v} \sim \mathbf{V}\) among left-over vertices.</li>
+<li>For the cluster \(N_G(\boldsymbol{v}) \cap \mathbf{V}\) and update \(\mathbf{V} \setminus N_G(\boldsymbol{v})\) and repeat.</li>
+</ul>
+
+<p id="p-62-2">It is simple to see that (i) when the graph \(G = ([n], E)\) is a vertex-disjoint union of cliques, the pivot algorithm finds the partition.</p>
+
+<div data-fig="fig2"></div>
+
+<h2 id="sec-6-3"><span class="num">6.3</span>Testing for Induced \(P_3\)-Freeness</h2>
+
+<p id="p-63-1">For the remainder of the class, we consider the property testing version of the problem, where we will test whether a graph \(G = ([n], E)\) is induced \(P_3\)-free (i.e., an equivalence relation), using the natural algorithm which aims to sample an induced \(P_3\)-copy.</p>
+
+<div class="env" id="def-6-3-1">
+<p><span class="label">Definition 6.3.1.</span> An algorithm is an induced \(P_3\)-tester of if it receives query access to the entries of an \(n \times n\) adjacency matrix \(A\), an accuracy parameter \(\varepsilon \in (0,1)\) and a failure probability \(\delta \in (0,1)\).</p>
+<ul>
+<li><strong>Completeness</strong>: Whenever the graph is induced \(P_3\)-free, the algorithm outputs “accept” with probability at least \(1 - \delta\).</li>
+<li><strong>Soundness</strong>: Whenever the algorithm outputs “accept” with probability at least \(\delta\), there exists an induced \(P_3\)-free adjacency matrix \(A'\) satisfying
+\[ \sum_{i=1}^{n} \sum_{j=1}^{n} \mathbf{1}\left\{ A_{ij} \neq A'_{ij} \right\} \leq \varepsilon n^2. \]
+The contrapositive says that, if \(G = ([n], E)\) is \(\varepsilon\)-far from induced \(P_3\), which means that
+\[ \min_{A' \textit{ induced } P_3\textit{-free}} \sum_{i=1}^{n} \sum_{j=1}^{n} \mathbf{1}\{ A_{ij} \neq A'_{ij} \} \geq \varepsilon n^2, \]
+then, the algorithm must output “reject” with probability at least \(1 - \delta\).</li>
+</ul>
+<p>The aim is to minimize the query complexity and running time, as a function of \(n\), \(\varepsilon\), and \(\delta\).</p>
+</div>
+
+<div data-fig="fig3"></div>
+
+<p id="p-63-2">We will study the following natural algorithm of [<span class="cite-missing">?</span>], which essentially runs the pivot algorithm on a small sample:</p>
+
+<ul id="list-tester">
+<li>Sample a random set \(\mathbf{V} \subset [n]\) of size \(t = O(1/\varepsilon)\).</li>
+<li>Query every pair among \(\mathbf{V}\), and run the pivot algorithm. If there exists an induced \(P_3\) output “reject.” Otherwise, output “accept.”</li>
+</ul>
+
+<p id="p-63-3">Similarly to the case of rankings, the algorithm will never output “reject” on an induced \(P_3\)-free graph (vertex-disjoint union of cliques). The completeness condition is trivial to establish (and holds with probability 1). What we must establish is the soundness condition, which we will do by proving the contrapositive:</p>
+
+\[ \min_{A' \text{ induced } P_3\text{-free}} \sum_{i=1}^{n} \sum_{j=1}^{n} \mathbf{1}\{ A_{ij} \neq A'_{ij} \} \geq \varepsilon n^2 \qquad \Longrightarrow \qquad \mathop{\mathbf{Pr}}\limits_{\mathbf{V} \subset [n]} \left[ \exists \text{ induced } P_3 \right] \geq \alpha, \]
+
+<p id="p-63-4">for some parameter \(\alpha = \Omega(1)\). The proof will proceed by dividing the batch of vertices in \(\mathbf{V}\) into two groups, \(\mathbf{V}_1\) and \(\mathbf{V}_2\). We will show that whenever the probability that we find an induced \(P_3\) in \(\mathbf{V}_1\) is too small, that we can find a clustering, with adjacency matrix \(A'\), which is induced \(P_3\)-free and uniquely defined by \(\mathbf{V}_1\); since \(G\) is \(\varepsilon\)-far from induced \(P_3\)-free, \(A'\) and \(A\) must differ on at least \(\varepsilon n^2\) pairs; when this happens, \(\mathbf{V}_2\) is likely to find an induced \(P_3\) copy. So, toward that analysis let’s first:</p>
+
+<ul id="list-v1">
+<li>Sample \(\mathbf{V}_1 \subset [n]\) of vertices and query every pair. If there is an induced \(P_3\), output “reject.”</li>
+<li>Otherwise, let \(\mathbf{C}_1, \dots, \mathbf{C}_r\) denote the vertex-disjoint cliques of the induced subgraph \(G[\mathbf{V}_1]\).</li>
+</ul>
+
+<p id="p-63-5">So far, we have phrased the first step of the algorithm, so we will study what happens in the case that we have not rejected so far. In what follows we will think of the random vertex \(\mathbf{V}_1\) as fixed, so we unbold, and the clusters \(\mathbf{C}_1, \dots, \mathbf{C}_r\) are unbolded as well.</p>
+
+<div data-fig="fig4"></div>
+
+<h3 id="sec-6-3-1"><span class="num">6.3.1</span>Structure When \(\mathbf{V}_1\) Does not Reject</h3>
+
+<p id="p-631-1">We will show that, if we have not found an induced \(P_3\) in \(G[V_1]\), that the induced subgraph imposes a clustering on the remaining graph.</p>
+
+<div class="env" id="claim-6-3-2">
+<p><span class="label">Claim 6.3.2</span> <span class="name">(One More Vertex)</span><span class="label">.</span> Let \(V_1 \subset [n]\) and \(i \in [n]\) such that the induced subgraph \(G[V_1 \cup \{i\}]\) is \(P_3\)-free. Then, the induced neighborhood \(N_G(i) \cap V_1\) is either \(\{i\}\), or \(\{i\} \cup C_\ell\) for some \(\ell \in [r]\).</p>
+</div>
+
+<div class="proof" id="proof-6-3-2">
+<p><span class="proof-label">Proof.</span> Suppose otherwise, that \(N_G(i) \cap V_1 \setminus \{i\}\) contains at least two vertices, but is not a clique. Then, there must be some absent edge \((j,k)\) where \(j,k \in V_1\). Since \((j,k)\) was not in \(E\), \(j\) and \(k\) lie in two different clusters of \(C_1, \dots, C_r\), but they are both connected to \(i\); so \((j,i),(i,k)\) is an induced \(P_3\) copy.<span class="qed">□</span></p>
+</div>
+
+<div data-fig="fig5"></div>
+
+<p id="p-631-2">The above Claim then defines three types of vertices:</p>
+
+<ol class="roman" id="list-types">
+<li>The vertices \(i\) such that \(G[V_1 \cup \{i\}]\) contains a \(P_3\) copy; call these the “bad” vertices.</li>
+<li>The vertices \(i\) which are not “bad” and are attached to some \(C_\ell\) for \(\ell \in [n]\).</li>
+<li>The vertices \(i\) which are not “bad”, but are not attached to any \(C_\ell\) (i.e., \(N_G(i) \cap V_1 = \{i\}\)).</li>
+</ol>
+
+<div data-fig="fig6"></div>
+
+<p id="p-631-3">Notice, if \(\mathbf{V}_2\) will contain a bad vertex, we will immediately be able to output “reject,” and furthermore, the above categorization of vertices lends itself to a candidate clustering \(A'\): if you are not bad and connected to some \(C_\ell\), join that cluster; otherwise, be a singleton cluster. We now use the condition that \(G\) is \(\varepsilon\)-far from induced \(P_3\)-free, so that \(A\) and \(A'\) must disagree on at least \(\varepsilon n^2\) pairs; we define,</p>
+
+\[ P = \left\{ (i,j) \in [n] \times [n] : A_{ij} \neq A'_{ij} \right\} \qquad \text{s.t.} \qquad |P| = \sum_{i=1}^{n} \sum_{j=1}^{n} \mathbf{1}\left\{ A_{ij} \neq A'_{ij} \right\} \geq \varepsilon n^2. \]
+
+<p id="p-631-4">Furthermore, we let \(W \subset P\) denote the set of pairs \((i,j)\) in \(P\) where either \(i\) or \(j\) are of type (i) or (ii) (i.e., it is not the case both \(i\) and \(j\) are of type (iii)).</p>
+
+<div class="env" id="claim-6-3-3">
+<p><span class="label">Claim 6.3.3.</span> Suppose \(\mathbf{V}_2 \subset [n]\) is a subset where there exists some \((i,j) \in W\) with \(i,j \in \mathbf{V}_2\), then \(G[V_1 \cup \mathbf{V}_2]\) contains an induced \(P_3\) copy.</p>
+</div>
+
+<div class="proof" id="proof-6-3-3">
+<p><span class="proof-label">Proof.</span> We consider three cases: if at least one of \(i\) and \(j\) are “bad” (type (i)), then \(G[V_1 \cup \{i\}]\) or \(G[V_1 \cup \{j\}]\) contains an induced \(P_3\) copy by definition and we are done. So, neither \(i\) nor \(j\) are bad; then, if both are attached to the same cluster \(C_\ell\), then \(A'_{ij} = 1\), so by \((i,j) \in P\), we have \(A_{ij} = 0\); but then, letting \(k \in C_\ell\), we have \((i,k),(k,j)\) is an induced \(P_3\) copy. It remains, neither \(i\) nor \(j\) are bad, and without loss of generality, \(i\) is attached to a cluster \(C_\ell\) but \(j\) is not; by definition, \(A'_{ij} = 0\), so \((i,j) \in P\) implies \(A_{ij} = 1\); this means \((i,j) \in E\), and for \(k \in C_\ell\), then \((i,k) \in E\); so \((j,i),(i,k)\) are both in \(E\), but not \((j,k)\) since \(j\) was not assigned to \(C_\ell\); thus, \((j,i),(i,k)\) is an induced \(P_3\) copy.<span class="qed">□</span></p>
+</div>
+
+<p id="p-631-5">Intuitively, the above claim shows that if \(\mathbf{V}_2\) manages to sample a pair in \(W\), we will find the required violation. Thus, we should establish that \(|W|\) is large. Notice that, we know \(|P|\) is large, and \(W \subset P\), so the dangerous scenario is that \(W\) is much smaller than \(P\).</p>
+
+<div class="env" id="claim-6-3-4">
+<p><span class="label">Claim 6.3.4.</span> If \((i,j) \in P\) but \((i,j) \notin W\), then \(A_{ij} = 1\) and neither \(i\) nor \(j\) is connected to any vertex in \(V_1\). Thus,</p>
+\[ |W| \geq \varepsilon n^2 - \sum_{i=1}^{n} \deg_G(i) \cdot \mathbf{1}\left\{ N_G(i) \cap V_1 = \emptyset \right\}, \]
+<p>and if \(\mathbf{V}_2\) is a set of size \(t\),</p>
+\[ \mathop{\mathbf{Pr}}\limits_{\mathbf{V}_2 \subset [n]} \left[ G[V_1 \cup \mathbf{V}_2] \textit{ avoids induced } P_3 \right] \leq \left( 1 - \frac{|W|}{n^2} \right)^{t/2}. \]
+</div>
+
+<div class="proof" id="proof-6-3-4">
+<p><span class="proof-label">Proof.</span> The set of pairs \((i,j)\) in \(P\) which are not in \(W\) must have \(A'_{ij} = 0\), since they are not connected to any cluster, and therefore \(A_{ij} = 1\). Thus, the set \(|P \setminus W|\) consists of all pairs \((i,j) \in E\) where neither \(i\) nor \(j\) are not connected to \(V_1\), and the number of such pairs is at most the sum of the degrees of vertices which are not connected to \(V_1\). This establishes the lower bound on \(|W|\). For the probability of avoiding an induced \(P_3\) copy, we consider sampling \(\mathbf{V}_2\) in pairs \(\{i,j\}\) for \(t/2\) steps. The probability each of these steps avoids the set \(W\) then gives the lemma, since any pair \((i,j) \in W\) will lead to an induced \(P_3\) copy.<span class="qed">□</span></p>
+</div>
+
+<div data-fig="fig7"></div>
+
+<h3 id="sec-6-3-2"><span class="num">6.3.2</span>Large Random \(\mathbf{V}_1\) Makes \(\mathbf{W}\) Large</h3>
+
+<p id="p-632-1">We will now use the fact \(\mathbf{V}_1 \subset [n]\) will be a relatively large random set to show that \(\mathbf{W}\) is large; note, we have re-introduced the boldness, since we will now interpret \(\mathbf{V}_1\) as a random set, which means that the above definitions from the previous subsection (clustering \(A'\), set of differing pairs \(P\), and subset \(W\)).</p>
+
+<div class="env" id="claim-6-3-5">
+<p><span class="label">Claim 6.3.5.</span> Suppose \(\mathbf{V}_1 \subset [n]\) is a random set of size \(O(1/\varepsilon)\). Then,</p>
+\[ |\mathbf{W}| \geq \varepsilon n^2 / 2 \]
+<p>with probability at least \(0.9\).</p>
+</div>
+
+<div class="proof" id="proof-6-3-5">
+<p><span class="proof-label">Proof.</span> By Claim 6.3.4 suffices to upper bound the sum of degrees of vertices which are not adjacent to any \(V_1\). We thus have that for \(|\mathbf{V}_1| = r\),</p>
+\[ \begin{aligned}
+\mathop{\mathbf{Pr}}\limits_{\mathbf{V}_1} \left[ \sum_{i=1}^{n} \deg_G(i) \cdot \mathbf{1}\left\{ N_G(i) \cap \mathbf{V}_1 \right\} \geq \varepsilon n^2 / 2 \right] &amp;\leq \frac{2}{\varepsilon n^2} \cdot \mathop{\mathbf{E}}\limits_{\mathbf{V}_1} \left[ \sum_{i=1}^{n} \deg_G(i) \cdot \mathbf{1}\left\{ N_G(i) \cap \mathbf{V}_1 \right\} \right] \\
+&amp;\leq \frac{2}{\varepsilon n^2} \sum_{i=1}^{n} \deg_G(i) \cdot \left( 1 - \frac{\deg_G(i)}{n} \right)^{r} \\
+&amp;\leq \frac{2}{\varepsilon n} \cdot \max_{d \in [n]} d \cdot \exp(-dr/n) \leq \frac{2}{\varepsilon n} \cdot \frac{n}{er}
+\end{aligned} \]
+<p class="qed-eq"><span>which is at most \(1/10\) whenever \(r \geq \Omega(1/\varepsilon)\).</span><span class="qed">□</span></p>
+</div>
+
+<div data-fig="fig8"></div>
+
+<h3 id="sec-6-3-3"><span class="num">6.3.3</span>Putting Everything Together</h3>
+
+<p id="p-633-1">We now put everything together to complete the proof, which wants to upper bound the probability that the algorithm outputs “accept” whenever \(G\) is \(\varepsilon\)-far from induced \(P_3\)-free. We have</p>
+
+\[ \begin{aligned}
+\mathop{\mathbf{Pr}}\limits_{\mathbf{V}_1, \mathbf{V}_2} \left[ \text{output “accept”} \right] &amp;\leq \mathop{\mathbf{Pr}}\limits_{\mathbf{V}_1, \mathbf{V}_2} \left[ G[\mathbf{V}_1], G[\mathbf{V}_1 \cup \mathbf{V}_2] \text{ induced } P_3\text{-free} \right] \\
+&amp;\leq \mathop{\mathbf{Pr}}\limits_{\mathbf{V}_1, \mathbf{V}_2} \left[ |\mathbf{W}| \leq \varepsilon n^2 / 2 \right] + (1 - \varepsilon)^{t/2}.
+\end{aligned} \]
+
+<p id="p-633-2">where we take a union bound: the first case is the probability that \(|\mathbf{W}|\) is too small (which occur with probability at most \(1/10\) from Claim 6.3.5, and the second case is that we avoid sampling a \(P_3\) copy and \(|\mathbf{W}|\) is large; but by Claim 6.3.4, this happens with probability given by the size of \(|\mathbf{W}|\) (which is large) raised to power \(t/2\). Hence, setting \(t = \Omega(1/\varepsilon)\) gives the desired bound, and the total number of sampled vertices requires \(|\mathbf{V}_1| = \Omega(1/\varepsilon)\), and \(|\mathbf{V}_2| = \Omega(1/\varepsilon)\).</p>
+
+<div data-fig="fig9"></div>
+
+<h2 id="sec-6-4"><span class="num">6.4</span>Subsequent Improvements</h2>
+
+<p id="p-64-1">The above analysis shows that \(O(1/\varepsilon)\) vertex samples are sufficient for testing induced \(P_3\)-freeness, and this gives rise to an algorithm whose query complexity is \(O(1/\varepsilon^2)\). One may wonder whether there are better algorithms which achieve a lower query complexity. Note, such algorithms would do something better than “query all pairs among the sampled vertices.” Such results were obtained by [<span class="cite-missing">?</span>], who give both improvements in general (adaptive query model, where queries may depend on previous queries), as well as non-adaptive models.</p>
+
+<div class="env" id="thm-10">
+<p><span class="label">Theorem 10.</span> There exists an adaptive algorithm which tests induced \(P_3\)-freeness using \(\tilde{O}(1/\varepsilon)\) adaptive queries, runs in \(\tilde{O}(1/\varepsilon)\) time and has one-sided error (always accepts induced \(P_3\)-graphs).<sup class="fn" id="fnref-1"><a href="#fn-1">1</a></sup></p>
+</div>
+
+<p id="p-64-2">It is not too hard to show that there is a \(\Omega(1/\varepsilon)\) query complexity lower bound (essentially, fewer than these queries cannot distinguish between an empty graph and those containing \(\varepsilon n^2\) random edges). Thus, the query complexity is near-optimal. The same work also studies non-adaptive algorithm, whereby an algorithm must make all of its queries in parallel without depending on previous queries.</p>
+
+<div class="env" id="thm-11">
+<p><span class="label">Theorem 11.</span> There non-adaptive query complexity of testing induced \(P_3\)-freeness is \(\Theta(\varepsilon^{-4/3})\), and the algorithm runs in this time.</p>
+</div>
+
+<p id="p-biblio" style="margin-top: 2.2em;"><span class="runin">Bibliographic Remarks.</span>Semantic entropy was introduced in [<span class="cite-missing">?</span>, <span class="cite-missing">?</span>], the underlying clustering step implicitly assumes that the judge form an equivalence relation. The dense graph model is due to [<span class="cite-missing">?</span>], and the Pivot algorithm for correlation clustering to [<span class="cite-missing">?</span>], where it achieves an expected 3-approximation. The tester and analysis is from [<span class="cite-missing">?</span>], who showed that induced \(H\)-freeness admits a \(\mathrm{poly}(1/\varepsilon)\) tester only when \(H\) is one of \(P_2\), \(P_3\), \(P_4\), \(C_4\) or their complements. For induced \(P_3\)-freeness, their quoted theorem achieves \(O(\log(1/\varepsilon)/\varepsilon)\) vertex samples, which can be slightly optimized to \(O(1/\varepsilon)\) vertex samples. For general \(H\), the induced removal lemma of [<span class="cite-missing">?</span>] gives testability, but with tower-type dependence on \(1/\varepsilon\).</p>
+
+<div class="footnotes">
+<p id="fn-1"><sup><a href="#fnref-1">1</a></sup>The precise dependence from their paper is \(O(\log^5(1/\varepsilon)/\varepsilon)\).</p>
+</div>
+
+</main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "\\[", right: "\\]", display: true },
+        { left: "\\(", right: "\\)", display: false }
+      ],
+      throwOnError: false,
+      strict: "ignore"
+    });
+    // The figures mount after the notes' maths is set, into the empty <div data-fig> placeholders.
+    if (window.L6 && L6.mountAll) L6.mountAll();
+  });
+</script>
+<script src="../assets/js/nav.js" data-week="6" defer></script>
+</body>
+</html>
